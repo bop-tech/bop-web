@@ -51,6 +51,8 @@ export const AREAS = [
   "Not in Seoul yet",
 ];
 
+import { COPY, type Locale } from "@/lib/i18n";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function groupsFor(mode: Mode | ""): Group[] {
@@ -61,41 +63,42 @@ export function groupsFor(mode: Mode | ""): Group[] {
 export type StepError = { field: Field; msg: string };
 
 /** Check one step of the form. Returns the first problem, or null if the step is fine. */
-export function validateStep(step: number, d: PreSignupInput): StepError | null {
+export function validateStep(step: number, d: PreSignupInput, locale: Locale = "en"): StepError | null {
+  const e = COPY[locale].errors;
   if (step === 1) {
     const email = d.email.trim();
     if (!EMAIL_RE.test(email) || email.length > 254)
-      return { field: "email", msg: "Enter a valid email address, like you@example.com." };
+      return { field: "email", msg: e.email };
   }
   if (step === 2 && !MODES.some((m) => m.value === d.mode))
-    return { field: "mode", msg: "Pick Business, Pleasure or Both." };
+    return { field: "mode", msg: e.mode };
   if (step === 3) {
     const allowed = new Set(groupsFor(d.mode).flatMap((g) => INTERESTS[g]));
-    if (d.interests.length === 0) return { field: "tags", msg: "Pick at least one thing you’re into." };
+    if (d.interests.length === 0) return { field: "tags", msg: e.tagsNone };
     if (
       d.interests.length > MAX_PICKS ||
       new Set(d.interests).size !== d.interests.length ||
       !d.interests.every((v) => allowed.has(v))
     )
-      return { field: "tags", msg: `Pick up to ${MAX_PICKS} from the list.` };
+      return { field: "tags", msg: e.tagsMax(MAX_PICKS) };
   }
   if (step === 4) {
     const name = d.firstName.trim();
-    if (!name) return { field: "fname", msg: "Add your first name." };
-    if (name.length > MAX_NAME_LENGTH) return { field: "fname", msg: "That name is a bit long. Try a shorter one." };
-    if (!AREAS.includes(d.area)) return { field: "area", msg: "Choose the area where you’ll mostly meet." };
+    if (!name) return { field: "fname", msg: e.name };
+    if (name.length > MAX_NAME_LENGTH) return { field: "fname", msg: e.nameLong };
+    if (!AREAS.includes(d.area)) return { field: "area", msg: e.area };
     if (d.privacyConsent !== true)
-      return { field: "privacy", msg: "Please agree to the collection and use of your personal information to pre-sign up." };
-    if (d.adult !== true) return { field: "adult", msg: "Please confirm you’re 19 or older." };
-    if (typeof d.marketingConsent !== "boolean") return { field: "privacy", msg: "Something went wrong. Please refresh and try again." };
+      return { field: "privacy", msg: e.privacy };
+    if (d.adult !== true) return { field: "adult", msg: e.adult };
+    if (typeof d.marketingConsent !== "boolean") return { field: "privacy", msg: e.generic };
   }
   return null;
 }
 
 /** Check the whole form, step by step. */
-export function validateAll(d: PreSignupInput): (StepError & { step: number }) | null {
+export function validateAll(d: PreSignupInput, locale: Locale = "en"): (StepError & { step: number }) | null {
   for (let step = 1; step <= STEPS; step++) {
-    const err = validateStep(step, d);
+    const err = validateStep(step, d, locale);
     if (err) return { ...err, step };
   }
   return null;

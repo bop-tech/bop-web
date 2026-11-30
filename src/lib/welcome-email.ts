@@ -42,18 +42,78 @@ const MODE_LINE: Record<Mode, { html: string; text: string }> = {
   both: { html: `You’re here for ${BOTH}. See where it goes.`, text: "You’re here for Both. See where it goes." },
 };
 
+/** Korean version, for people who pre-signed up on bop.global/ko. */
+const MODE_LINE_KO: Record<Mode, { html: string; text: string }> = {
+  business: {
+    html: '<strong style="font-weight:700;color:#1E6FB8;">비즈니스</strong> · 같은 목표를 가진 사람들과 만나요.',
+    text: "비즈니스 · 같은 목표를 가진 사람들과 만나요.",
+  },
+  pleasure: {
+    html: '<strong style="font-weight:700;color:#F0157F;">취미</strong> · 같은 관심사를 가진 사람들과 만나요.',
+    text: "취미 · 같은 관심사를 가진 사람들과 만나요.",
+  },
+  both: {
+    html: '<strong style="font-weight:700;color:#141414;">둘 다</strong> · 어디로 이어질지 몰라요.',
+    text: "둘 다 · 어디로 이어질지 몰라요.",
+  },
+};
+
+type Locale = "en" | "ko";
+
+/** Every piece of text in the welcome email, per language. */
+function words(p: { firstName: string; email: string; mode: Mode; marketing: boolean; locale: Locale }) {
+  if (p.locale === "ko")
+    return {
+      subject: "사전 등록이 완료됐어요.",
+      preheader: "일찍 함께해 주셔서 고마워요. BoP가 서울에서 열리면 가장 먼저 알려드릴게요.",
+      pill: "서울에서 곧 시작해요",
+      title: "등록이 완료됐어요.",
+      thanksHtml: `${esc(p.firstName)}님, 일찍 함께해 주셔서 고마워요. <br/> BoP가 열리면 <span style="color:#141414;white-space:nowrap;">${esc(p.email)}</span> 주소로 바로 알려드릴게요.`,
+      thanksText: `${p.firstName}님, 일찍 함께해 주셔서 고마워요. BoP가 열리면 ${p.email} 주소로 바로 알려드릴게요.`,
+      mode: MODE_LINE_KO[p.mode],
+      team: "BoP 팀",
+      why: `BoP 사전 등록 때 입력하신 ${p.email} 주소로 보내드린 메일이에요. ${
+        p.marketing ? "BoP 출시 안내와, 동의하신 BoP 소식·이벤트를 보내드려요." : "BoP 출시 안내만 보내드려요."
+      }`,
+      unsubscribe: "수신거부 · Unsubscribe",
+      privacyLabel: "개인정보 처리방침",
+      privacyUrl: `${SITE}/privacy/ko`,
+    };
+  return {
+    subject: "You’re on the list.",
+    preheader: "Thanks for joining early. We’ll write to you the moment BoP opens in Seoul.",
+    pill: "Launching in Seoul",
+    title: "You’re on the list.",
+    thanksHtml: `Thanks for joining early, ${esc(p.firstName)}. <br/> We’ll write to you at <span style="color:#141414;white-space:nowrap;">${esc(p.email)}</span> the moment BoP opens.`,
+    thanksText: `Thanks for joining early, ${p.firstName}. We’ll write to you at ${p.email} the moment BoP opens.`,
+    mode: MODE_LINE[p.mode],
+    team: "The BoP team",
+    why: `You’re getting this because you joined the BoP waitlist with ${p.email}. ${
+      p.marketing ? "We’ll email you about BoP’s launch and, as you asked, BoP news and events." : "We’ll only email you about BoP’s launch."
+    }`,
+    unsubscribe: "Unsubscribe · 수신거부",
+    privacyLabel: "Privacy",
+    privacyUrl: `${SITE}/privacy`,
+  };
+}
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export function renderWelcome(p: { firstName: string; email: string; mode: Mode; marketing: boolean; unsubscribeUrl: string }) {
-  const subject = "You’re on the list.";
-  const preheader = "Thanks for joining early. We’ll write to you the moment BoP opens in Seoul.";
+export function renderWelcome(p: {
+  firstName: string;
+  email: string;
+  mode: Mode;
+  marketing: boolean;
+  unsubscribeUrl: string;
+  locale?: Locale;
+}) {
+  const locale = p.locale ?? "en";
+  const w = words({ ...p, locale });
+  const { subject, preheader, why } = w;
   const gif = GIFS[p.mode];
-  const why = `You’re getting this because you joined the BoP waitlist with ${p.email}. ${
-    p.marketing ? "We’ll email you about BoP’s launch and, as you asked, BoP news and events." : "We’ll only email you about BoP’s launch."
-  }`;
 
   const html = `<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="${locale}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,22 +138,22 @@ export function renderWelcome(p: { firstName: string; email: string; mode: Mode;
   <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F1F1EE;">${esc(preheader)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F1F1EE;">
     <tr><td align="center" style="padding:0 12px;">
-      <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+      <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;word-break:keep-all;">
         <tr><td class="px" style="padding:32px 40px 0 40px;">
           <img src="${SITE}/email/bop-logo-ink.png" width="71" height="24" alt="BoP" style="display:block;width:71px;height:24px;border:0;outline:none;text-decoration:none;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:20px;font-weight:800;color:#15161A;">
         </td></tr>
         <tr><td class="px hero-pad" align="center" style="padding:88px 40px 0 40px;">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
             <td style="background:#FFFFFF;border-radius:999px;padding:6px 14px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:12px;color:#141414;">
-              <span style="display:inline-block;width:6px;height:6px;border-radius:3px;background:#141414;vertical-align:middle;margin-right:6px;"></span>Launching in Seoul
+              <span style="display:inline-block;width:6px;height:6px;border-radius:3px;background:#141414;vertical-align:middle;margin-right:6px;"></span>${w.pill}
             </td>
           </tr></table>
         </td></tr>
         <tr><td class="px h1" align="center" style="padding:24px 40px 0 40px;font-family:'Afacad Flux',Manrope,Helvetica,Arial,sans-serif;font-size:60px;line-height:62px;font-weight:400;letter-spacing:-1.5px;color:#141414;">
-          You’re on the list.
+          ${w.title}
         </td></tr>
         <tr><td class="px" align="center" style="padding:20px 40px 0 40px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#6B6B68;">
-          Thanks for joining early, ${esc(p.firstName)}. <br/> We’ll write to you at <span style="color:#141414;white-space:nowrap;">${esc(p.email)}</span> the moment BoP opens.
+          ${w.thanksHtml}
         </td></tr>
 ${
   gif
@@ -103,21 +163,21 @@ ${
 `
     : ""
 }        <tr><td class="px" align="center" style="padding:${gif ? 16 : 40}px 40px 0 40px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#6B6B68;">
-          ${MODE_LINE[p.mode].html}
+          ${w.mode.html}
         </td></tr>
         <tr><td class="px" align="center" style="padding:88px 40px 0 40px;font-family:'Afacad Flux',Manrope,Helvetica,Arial,sans-serif;font-size:22px;line-height:28px;color:#141414;">
           Let’s get BoP’d.
         </td></tr>
         <tr><td class="px" align="center" style="padding:6px 40px 0 40px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:13px;color:#8A8A86;">
-          The BoP team
+          ${w.team}
         </td></tr>
         <tr><td class="px" style="padding:88px 40px 0 40px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #DEDED9;"><tr>
             <td style="padding:20px 0 40px 0;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:11px;line-height:18px;color:#8A8A86;">
               ${esc(why)}<br>
-              <a href="${esc(p.unsubscribeUrl)}" style="color:#8A8A86;">Unsubscribe · 수신거부</a>
+              <a href="${esc(p.unsubscribeUrl)}" style="color:#8A8A86;">${w.unsubscribe}</a>
               &nbsp;&middot;&nbsp;
-              <a href="${SITE}/privacy" style="color:#8A8A86;">Privacy</a>
+              <a href="${w.privacyUrl}" style="color:#8A8A86;">${w.privacyLabel}</a>
               &nbsp;&middot;&nbsp; &copy; BoP 2026 &middot; Business or Pleasure
             </td>
           </tr></table>
@@ -128,19 +188,19 @@ ${
 </body>
 </html>`;
 
-  const text = `You’re on the list.
+  const text = `${w.title}
 
-Thanks for joining early, ${p.firstName}. We’ll write to you at ${p.email} the moment BoP opens.
+${w.thanksText}
 
-${MODE_LINE[p.mode].text}
+${w.mode.text}
 
 Let’s get BoP’d.
-The BoP team
+${w.team}
 
 —
 ${why}
-Unsubscribe · 수신거부: ${p.unsubscribeUrl}
-Privacy: ${SITE}/privacy
+${w.unsubscribe}: ${p.unsubscribeUrl}
+${w.privacyLabel}: ${w.privacyUrl}
 © BoP 2026 · Business or Pleasure
 `;
   return { subject, html, text };
@@ -166,6 +226,7 @@ export async function sendWelcomeIfNeeded(id: string) {
       mode,
       marketing: d.marketingConsent?.agreed === true,
       unsubscribeUrl: `${SITE}/unsubscribe?t=${unsubscribeToken(id)}`,
+      locale: d.locale === "ko" ? "ko" : "en",
     });
 
     const res = await fetch("https://api.resend.com/emails", {

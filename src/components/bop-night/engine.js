@@ -187,6 +187,8 @@ export function startBopNight(options) {
     var still = reduced;
 
     var city = pickCity(), C = CITIES[city], labels = cfg.labels || C.labels;
+    // Page-language overrides (e.g. the Korean page passes Korean plan cards and city name).
+    if (cfg.cityName || cfg.plans) C = Object.assign({}, C, cfg.cityName ? { name: cfg.cityName } : {}, cfg.plans ? { plans: cfg.plans } : {});
     var planIx = Math.floor(Math.random() * C.plans.length);
 
     if (intro) {

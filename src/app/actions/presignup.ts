@@ -7,6 +7,7 @@ import { firestore } from "@/lib/firebase-admin";
 import { validateAll, type Field, type PreSignupInput } from "@/lib/presignup";
 import { PRIVACY_POLICY_VERSION } from "@/lib/legal";
 import { sendWelcomeIfNeeded } from "@/lib/welcome-email";
+import { COPY, isLocale } from "@/lib/i18n";
 
 export type PreSignupResult = { ok: true } | { ok: false; error: string; field?: Field; step?: number };
 
@@ -20,13 +21,15 @@ const ALREADY_EXISTS = 6;
  * Everything from the browser is re-checked here, since anyone can call this endpoint directly.
  */
 export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
+  const locale = isLocale((raw as { locale?: unknown } | null)?.locale) ? (raw as { locale: "en" | "ko" }).locale : "en";
+  const e = COPY[locale].errors;
   const input = parse(raw);
-  if (!input) return { ok: false, error: "Something went wrong. Please refresh the page and try again." };
+  if (!input) return { ok: false, error: e.refresh };
 
   // Hidden "website" field: people never see it, bots tend to fill it. Pretend it worked.
   if (input.website) return { ok: true };
 
-  const invalid = validateAll(input);
+  const invalid = validateAll(input, locale);
   if (invalid) return { ok: false, error: invalid.msg, field: invalid.field, step: invalid.step };
 
   const email = input.email.trim().toLowerCase();
@@ -39,7 +42,7 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
     area: input.area,
     city: "seoul",
     source: "web",
-    locale: "en",
+    locale,
     ageConfirmed19Plus: true,
     // Consent records (proof of what was agreed, when, and to which policy version).
     // A repeat sign-up records the person's latest choices.
@@ -59,14 +62,14 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
   } catch (err) {
     if (!ref || (err as { code?: number }).code !== ALREADY_EXISTS) {
       console.error("[presignup] Firestore write failed", err);
-      return { ok: false, error: "We couldn’t save your pre-sign up just now. Please try again in a moment." };
+      return { ok: false, error: e.saveFailed };
     }
     try {
       // Drop the pre-2026-11-30 combined "19+ and launch emails" flag in favour of the records above.
       await ref.set({ ...data, launchEmailsConsent: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     } catch (err2) {
       console.error("[presignup] Firestore update failed", err2);
-      return { ok: false, error: "We couldn’t save your pre-sign up just now. Please try again in a moment." };
+      return { ok: false, error: e.saveFailed };
     }
   }
   // Welcome email goes out after the response, so the form never waits on email delivery.

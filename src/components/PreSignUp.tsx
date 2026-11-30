@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
 import { submitPreSignup } from "@/app/actions/presignup";
 import {
   AREAS,
   INTERESTS,
   KEY,
-  LABEL,
   MAX_NAME_LENGTH,
   MAX_PICKS,
   MODES,
@@ -16,9 +15,13 @@ import {
   type Field,
   type Mode,
 } from "@/lib/presignup";
+import { COPY, optionLabel, type Locale } from "@/lib/i18n";
 
 /** The "Pre-sign up" button plus the 4-step pre-sign-up dialog it opens. */
-export default function PreSignUp() {
+export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
+  const t = COPY[locale];
+  const f = t.form;
+  const label = (v: string) => optionLabel(locale, v);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const ctaRef = useRef<HTMLAnchorElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -93,7 +96,7 @@ export default function PreSignUp() {
   const input = { email, mode, interests, firstName: fname, area, privacyConsent, adult, marketingConsent };
 
   function valid() {
-    const err = validateStep(step, input);
+    const err = validateStep(step, input, locale);
     return err ? fail(err.msg, err.field) : true;
   }
 
@@ -101,9 +104,9 @@ export default function PreSignUp() {
     startSaving(async () => {
       let result;
       try {
-        result = await submitPreSignup({ ...input, website: honeypotRef.current?.value ?? "" });
+        result = await submitPreSignup({ ...input, locale, website: honeypotRef.current?.value ?? "" });
       } catch {
-        result = { ok: false as const, error: "We couldn’t reach BoP. Check your connection and try again." };
+        result = { ok: false as const, error: f.offline };
       }
       if (result.ok) return setDone(true);
       // The server re-checks everything; jump back to the step it complained about.
@@ -150,7 +153,7 @@ export default function PreSignUp() {
         style={{ "--i": 5 } as CSSProperties}
         onClick={open}
       >
-        Pre-sign up
+        {t.cta}
       </a>
 
       <dialog
@@ -163,15 +166,15 @@ export default function PreSignUp() {
         }}
       >
         <div className="su-in">
-          <button type="button" className="su-x" aria-label="Close" onClick={close}>
+          <button type="button" className="su-x" aria-label={f.close} onClick={close}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </button>
           <h2 className="su-h" id="suH">
-            Get BoP’d.
+            {f.title}
           </h2>
-          <p className="su-lead">Pre-sign up for the Seoul launch. It takes about a minute.</p>
+          <p className="su-lead">{f.lead}</p>
 
           <div className="su-flow">
             {done ? (
@@ -180,19 +183,19 @@ export default function PreSignUp() {
                   className={`su-big ${modeKey === "b" ? "d-b" : modeKey === "p" ? "d-p" : "d-both"}`}
                   aria-hidden="true"
                 />
-                <strong>You’re on the list, {fname.trim()}.</strong>
-                <span className="su-hint">We’ll email {email.trim()} when BoP opens in Seoul.</span>
+                <strong>{f.done.title(fname.trim())}</strong>
+                <span className="su-hint">{f.done.hint(email.trim())}</span>
                 <div className="su-tags">
-                  <span className={`su-chip ${modeKey}`}>{LABEL[modeKey]}</span>
-                  <span className="su-chip n">{area}</span>
+                  <span className={`su-chip ${modeKey}`}>{t.groups[modeKey]}</span>
+                  <span className="su-chip n">{label(area)}</span>
                   {interests.map((v) => (
                     <span key={v} className={`su-chip ${INTERESTS.b.includes(v) ? "b" : "p"}`}>
-                      {v}
+                      {label(v)}
                     </span>
                   ))}
                 </div>
                 <button type="button" className="su-btn su-next" onClick={close}>
-                  Done
+                  {f.done.button}
                 </button>
               </div>
             ) : (
@@ -201,14 +204,14 @@ export default function PreSignUp() {
                   <i style={{ width: `${(step / STEPS) * 100}%` }} />
                 </div>
                 <p className="su-count" aria-live="polite">
-                  Step {step} of {STEPS}
+                  {f.step(step, STEPS)}
                 </p>
                 <form ref={formRef} noValidate onSubmit={onSubmit}>
                   <fieldset className="su-step" data-step="1" hidden={step !== 1}>
-                    <legend className="su-q">What’s your email?</legend>
-                    <p className="su-hint">We’ll use it to let you in when BoP opens.</p>
+                    <legend className="su-q">{f.email.q}</legend>
+                    <p className="su-hint">{f.email.hint}</p>
                     <label htmlFor="suEmail" className="sr">
-                      Email
+                      {f.email.label}
                     </label>
                     <input
                       className="su-field"
@@ -229,7 +232,7 @@ export default function PreSignUp() {
                   </fieldset>
 
                   <fieldset className="su-step" data-step="2" hidden={step !== 2}>
-                    <legend className="su-q">What are you here for?</legend>
+                    <legend className="su-q">{f.mode.q}</legend>
                     <div className="su-opts">
                       {MODES.map((m, i) => (
                         <label className="su-opt" key={m.value}>
@@ -247,8 +250,8 @@ export default function PreSignUp() {
                           />
                           <span className={`su-dot ${m.dot}`} aria-hidden="true" />
                           <span>
-                            <b>{m.title}</b>
-                            <small>{m.blurb}</small>
+                            <b>{t.modes[m.value].title}</b>
+                            <small>{t.modes[m.value].blurb}</small>
                           </span>
                           <span className="su-tick" aria-hidden="true" />
                         </label>
@@ -257,12 +260,12 @@ export default function PreSignUp() {
                   </fieldset>
 
                   <fieldset className="su-step" data-step="3" hidden={step !== 3}>
-                    <legend className="su-q">What are you into?</legend>
-                    <p className="su-hint">Pick up to 5. We’ll use these for your first plans.</p>
+                    <legend className="su-q">{f.tags.q}</legend>
+                    <p className="su-hint">{f.tags.hint}</p>
                     <div className="su-groups">
                       {groups.map((g, gi) => (
                         <div className="su-group" key={g}>
-                          {groups.length > 1 && <span className="su-ghead">{LABEL[g]}</span>}
+                          {groups.length > 1 && <span className="su-ghead">{t.groups[g]}</span>}
                           <div className="su-tags">
                             {INTERESTS[g].map((v, vi) => {
                               const checked = interests.includes(v);
@@ -278,7 +281,7 @@ export default function PreSignUp() {
                                     aria-invalid={gi === 0 && vi === 0 ? invalid("tags") : undefined}
                                     onChange={(e) => toggleInterest(v, e.target.checked)}
                                   />
-                                  <span>{v}</span>
+                                  <span>{label(v)}</span>
                                 </label>
                               );
                             })}
@@ -287,21 +290,21 @@ export default function PreSignUp() {
                       ))}
                     </div>
                     <p className="su-picked">
-                      {interests.length} of {MAX_PICKS} picked
-                      {interests.length >= MAX_PICKS ? ". Unpick one to swap." : ""}
+                      {f.tags.picked(interests.length, MAX_PICKS)}
+                      {interests.length >= MAX_PICKS ? f.tags.full : ""}
                     </p>
                   </fieldset>
 
                   <fieldset className="su-step" data-step="4" hidden={step !== 4}>
-                    <legend className="su-q">A bit about you.</legend>
+                    <legend className="su-q">{f.about.q}</legend>
                     <label className="su-lbl" htmlFor="suName">
-                      First name
+                      {f.about.name}
                       <input
                         className="su-field"
                         id="suName"
                         name="fname"
                         autoComplete="given-name"
-                        placeholder="Ji-won"
+                        placeholder={f.about.namePlaceholder}
                         maxLength={MAX_NAME_LENGTH}
                         data-field="fname"
                         aria-invalid={invalid("fname")}
@@ -313,7 +316,7 @@ export default function PreSignUp() {
                       />
                     </label>
                     <label className="su-lbl" htmlFor="suArea">
-                      Where in Seoul will you mostly meet?
+                      {f.about.area}
                       <select
                         className="su-field"
                         id="suArea"
@@ -326,9 +329,11 @@ export default function PreSignUp() {
                           clearError("area");
                         }}
                       >
-                        <option value="">Choose an area</option>
+                        <option value="">{f.about.areaPlaceholder}</option>
                         {AREAS.map((a) => (
-                          <option key={a}>{a}</option>
+                          <option key={a} value={a}>
+                            {label(a)}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -348,24 +353,22 @@ export default function PreSignUp() {
                             }}
                           />
                           <span>
-                            <em className="su-req">Required</em> I agree to the collection and use of my personal information.
+                            <em className="su-req">{f.consent.required}</em> {f.consent.privacy}
                           </span>
                         </label>
                         {/* The four items PIPA requires people to see before consenting. */}
                         <details className="su-details" id="suPrivacyDetails">
-                          <summary>What this covers</summary>
+                          <summary>{f.consent.covers}</summary>
                           <dl>
-                            <dt>What we collect</dt>
-                            <dd>Your email, first name, what you’re here for, interests, area, and that you’re 19 or older.</dd>
-                            <dt>Why</dt>
-                            <dd>To manage the pre-sign-up list, tell you when BoP launches, and prepare your first meet-ups.</dd>
-                            <dt>How long we keep it</dt>
-                            <dd>Until you create a BoP account or one year after launch, whichever comes first.</dd>
-                            <dt>Your choice</dt>
-                            <dd>You can say no, but then we can’t add you to the pre-sign-up list.</dd>
+                            {f.consent.items.map(([dt, dd]) => (
+                              <Fragment key={dt}>
+                                <dt>{dt}</dt>
+                                <dd>{dd}</dd>
+                              </Fragment>
+                            ))}
                           </dl>
-                          <a href="/privacy" target="_blank" rel="noopener">
-                            Read the full privacy policy
+                          <a href={t.privacy.href} target="_blank" rel="noopener">
+                            {f.consent.fullPolicy}
                           </a>
                         </details>
                       </div>
@@ -383,7 +386,7 @@ export default function PreSignUp() {
                           }}
                         />
                         <span>
-                          <em className="su-req">Required</em> I’m 19 or older.
+                          <em className="su-req">{f.consent.required}</em> {f.consent.adult}
                         </span>
                       </label>
                       <label className="su-check">
@@ -394,7 +397,7 @@ export default function PreSignUp() {
                           onChange={(e) => setMarketingConsent(e.target.checked)}
                         />
                         <span>
-                          <em className="su-req su-opt-tag">Optional</em> Send me BoP news and events by email. You can unsubscribe anytime.
+                          <em className="su-req su-opt-tag">{f.consent.optional}</em> {f.consent.marketing}
                         </span>
                       </label>
                     </div>
@@ -419,10 +422,10 @@ export default function PreSignUp() {
                       disabled={saving}
                       onClick={() => show(step - 1)}
                     >
-                      Back
+                      {f.back}
                     </button>
                     <button className="su-btn su-next" type="submit" disabled={saving} aria-busy={saving}>
-                      {step === STEPS ? (saving ? "Saving…" : "Pre-sign up") : "Continue"}
+                      {step === STEPS ? (saving ? f.saving : f.submit) : f.next}
                     </button>
                   </div>
                 </form>

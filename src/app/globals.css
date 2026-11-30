@@ -888,3 +888,34 @@ html.su-open {
     text-align: center;
   }
 }
+
+/* ---------- language switch (top right) ---------- */
+.nav .lang {
+  display: flex;
+  gap: 4px;
+  font: 600 13px var(--display);
+}
+.nav .lang a {
+  color: rgba(255, 255, 255, 0.5);
+  text-decoration: none;
+  padding: 6px 8px;
+  border-radius: 999px;
+}
+.nav .lang a:hover {
+  color: #fff;
+}
+.nav .lang a[aria-current] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Korean page ---------- */
+/* Latin letters and numbers keep the brand fonts; Hangul falls through to Pretendard. */
+.night:lang(ko) {
+  --display: var(--font-manrope), "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: var(--font-afacad-flux), "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+}
+.night:lang(ko) .sub {
+  font-size: 18px;
+}
