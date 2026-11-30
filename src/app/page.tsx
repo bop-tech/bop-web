@@ -21,9 +21,9 @@ export default function Home() {
             Launching in Seoul
           </div>
           <h1 data-bop-rise style={rise(2)}>
-            Work, fun,
+            Work, Fun
             <br />
-            or both.
+            or <strong>Both</strong>
           </h1>
           <p className="find" data-bop-rise style={rise(3)}>
             Find someone for <RotatingWord />
