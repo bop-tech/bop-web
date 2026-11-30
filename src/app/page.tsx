@@ -21,7 +21,7 @@ export default function Home() {
             Launching in Seoul
           </div>
           <h1 data-bop-rise style={rise(2)}>
-            Work, Fun
+            Work , Fun
             <br />
             or <strong>Both</strong>
           </h1>
