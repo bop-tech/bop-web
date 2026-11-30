@@ -12,8 +12,17 @@ import { unsubscribeToken } from "@/lib/unsubscribe";
 
 const SITE = "https://www.bop.global";
 
-/** Emails go out only once the privacy policy naming Resend is in effect (7 days' notice). */
+/**
+ * When the privacy policy naming Resend takes effect for everyone (7 days' notice).
+ * People who consented to that policy version (or a later one) get the welcome email right away:
+ * they saw Resend listed when they agreed (approved by counsel, 2026-11-30).
+ */
 export const WELCOME_EMAILS_START = new Date("2026-12-07T00:00:00+09:00");
+const FIRST_POLICY_NAMING_RESEND = "2026-12-07";
+
+function consentCoversResend(policyVersion: unknown) {
+  return typeof policyVersion === "string" && policyVersion >= FIRST_POLICY_NAMING_RESEND; // ISO dates compare as strings
+}
 
 type Mode = "business" | "pleasure" | "both";
 
@@ -144,12 +153,12 @@ Privacy: ${SITE}/privacy
 export async function sendWelcomeIfNeeded(id: string) {
   try {
     const key = process.env.RESEND_API_KEY;
-    if (Date.now() < WELCOME_EMAILS_START.getTime()) return;
     if (!key) return console.warn("[welcome] RESEND_API_KEY is not set; skipping welcome email");
 
     const ref = firestore().collection("presignups").doc(id);
     const d = (await ref.get()).data();
     if (!d || d.welcomeEmailSentAt || d.unsubscribedAt) return;
+    if (Date.now() < WELCOME_EMAILS_START.getTime() && !consentCoversResend(d.privacyConsent?.policyVersion)) return;
     const mode = (["business", "pleasure", "both"] as const).find((m) => m === d.mode) ?? "both";
     const email = renderWelcome({
       firstName: String(d.firstName ?? ""),
