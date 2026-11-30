@@ -1,10 +1,12 @@
 "use server";
 
 import { createHash } from "node:crypto";
+import { after } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "@/lib/firebase-admin";
 import { validateAll, type Field, type PreSignupInput } from "@/lib/presignup";
 import { PRIVACY_POLICY_VERSION } from "@/lib/legal";
+import { sendWelcomeIfNeeded } from "@/lib/welcome-email";
 
 export type PreSignupResult = { ok: true } | { ok: false; error: string; field?: Field; step?: number };
 
@@ -43,6 +45,8 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
     // A repeat sign-up records the person's latest choices.
     privacyConsent: { agreed: true, at: now, policyVersion: PRIVACY_POLICY_VERSION },
     marketingConsent: { agreed: input.marketingConsent, at: now },
+    // Signing up (again) is a fresh request for emails, so it clears an earlier unsubscribe.
+    unsubscribedAt: null,
   };
 
   // One document per email, so signing up twice updates the entry instead of duplicating it.
@@ -65,6 +69,8 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
       return { ok: false, error: "We couldn’t save your pre-sign up just now. Please try again in a moment." };
     }
   }
+  // Welcome email goes out after the response, so the form never waits on email delivery.
+  after(() => sendWelcomeIfNeeded(docId));
   return { ok: true };
 }
 

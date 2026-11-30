@@ -823,3 +823,64 @@ html.su-open {
   color: var(--biz);
   font-weight: 600;
 }
+
+/* ---------- no accidental text highlighting on the landing page ----------
+   Clicking/double-clicking the night (to BoP people) shouldn't select the copy.
+   Form fields stay fully selectable/editable; the privacy pages are untouched. */
+.night {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.night input,
+.night textarea,
+.night select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---------- unsubscribe page ---------- */
+.unsub h1 {
+  margin-top: 24px;
+}
+.unsub-btn {
+  margin-top: 12px;
+  height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 700 15px var(--display), "Apple SD Gothic Neo", sans-serif;
+  cursor: pointer;
+}
+.unsub-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.unsub-done {
+  margin-top: 12px;
+  padding: 16px 18px;
+  background: #fff;
+  border-radius: 14px;
+}
+.unsub-done p {
+  margin: 0;
+}
+.unsub-done p + p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.unsub-err {
+  color: #a8233f;
+}
+
+/* Phones: the rotating phrase always gets its own line, so longer phrases
+   ("a football match at the pub") don't make the page jump as they rotate. */
+@media (max-width: 600px) {
+  .find .rot {
+    flex-basis: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+}

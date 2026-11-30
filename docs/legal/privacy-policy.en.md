@@ -2,7 +2,8 @@
 
 **BoP Labs Co., Ltd.** (주식회사 비오피랩스, "we", "us") complies with Korea's Personal Information Protection Act (PIPA) and related laws. This policy explains what personal information we process, why, and the choices you have.
 
-- Effective date: November 30, 2026
+- Published: November 30, 2026
+- Effective date: December 7, 2026
 
 > This English version is a translation provided for convenience. If it differs from the Korean version (개인정보 처리방침), **the Korean version prevails**.
 
@@ -47,6 +48,7 @@ We use the following providers to run the service. As a result, your information
 |---|---|---|---|---|
 | Google LLC (USA), via Firebase / Google Cloud | Stores pre-sign-ups (Cloud Firestore); staff sign-in | The pre-sign-up information in section 1 | Stored in **South Korea (Seoul region)** · sent over the network when you pre-sign up | Until the contract ends or the retention period in section 3 ends |
 | Vercel Inc. (USA) | Hosts the website and processes pre-sign-up requests | The information you enter in the form; access logs (such as IP address) | The USA and other countries where Vercel operates servers · sent over the network when you submit the form or visit the site | Processed when your request is handled; access logs are deleted after 1 hour |
+| Resend, Inc. (USA) | Sends the launch email and, if you agreed, promotional emails | Email address, first name | Japan (Tokyo region) · sent over the network when an email is sent | Until Resend's sending-log retention period ends or the contract ends |
 
 - If you do not want your information transferred abroad, you can choose not to pre-sign up. You won't be added to the list or receive the launch email.
 - We will update this policy if these providers or their roles change.
@@ -81,6 +83,8 @@ Our website does not currently use cookies for advertising or for analysing how 
 1. We send promotional messages **only if you have separately agreed** to receive them.
 2. Each promotional message is marked "(Ad)" in the subject line and explains how to unsubscribe.
 3. As required by Korean law, we confirm every two years that you still want to receive them.
+4. We don't send promotional messages between 9 pm and 8 am (Korea time).
+5. You can unsubscribe at any time using the link at the bottom of every email we send.
 
 ## 12. Privacy officer
 
@@ -100,6 +104,11 @@ For help with a privacy concern, you can also contact:
 ## 14. Changes to this policy
 
 We will post any changes on our website at least 7 days before they take effect, or 30 days before for changes that significantly affect your rights.
+
+**Change history**
+
+- Effective December 7, 2026 (published November 30, 2026): added Resend, Inc. as our email provider; stated the night-time limit on promotional emails and how to unsubscribe
+- November 30, 2026: first version
 
 ---
 

@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from "react";
 
+// Blue = leans Business, pink = Pleasure (the same colours as the Business / Pleasure dots).
+const BIZ = "#5AA2DE";
+const PLE = "#F46AA6";
+
 const WORDS: [text: string, color: string][] = [
-  ["a coffee chat", "#5AA2DE"],
-  ["a run by the river", "#F46AA6"],
-  ["a portfolio swap", "#5AA2DE"],
-  ["a karaoke night", "#F46AA6"],
+  ["a football match at the pub", PLE],
+  ["a coffee chat", BIZ],
+  ["a quick run", PLE],
+  ["a brunch on Sunday", PLE],
+  ["a workout session", PLE],
+  ["a basketball game", PLE],
+  ["a creative collaboration", BIZ],
 ];
 
 /** The rotating end of "Find someone for ___". */
