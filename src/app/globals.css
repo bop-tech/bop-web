@@ -605,6 +605,12 @@ select.su-field {
   opacity: 0.6;
   cursor: progress;
 }
+/* "Pre-sign up" before the required boxes are ticked (not while saving). */
+.su-next:disabled:not([aria-busy="true"]) {
+  opacity: 0.3;
+  cursor: not-allowed;
+  background: var(--ink);
+}
 .su-trap {
   position: absolute;
   left: -9999px;

@@ -424,7 +424,13 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                     >
                       {f.back}
                     </button>
-                    <button className="su-btn su-next" type="submit" disabled={saving} aria-busy={saving}>
+                    <button
+                      className="su-btn su-next"
+                      type="submit"
+                      // Last step: "Pre-sign up" stays off until both required boxes are ticked.
+                      disabled={saving || (step === STEPS && !(privacyConsent && adult))}
+                      aria-busy={saving}
+                    >
                       {step === STEPS ? (saving ? f.saving : f.submit) : f.next}
                     </button>
                   </div>

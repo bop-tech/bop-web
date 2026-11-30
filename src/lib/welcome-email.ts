@@ -45,16 +45,16 @@ const MODE_LINE: Record<Mode, { html: string; text: string }> = {
 /** Korean version, for people who pre-signed up on bop.global/ko. */
 const MODE_LINE_KO: Record<Mode, { html: string; text: string }> = {
   business: {
-    html: '<strong style="font-weight:700;color:#1E6FB8;">비즈니스</strong> · 같은 목표를 가진 사람들과 만나요.',
-    text: "비즈니스 · 같은 목표를 가진 사람들과 만나요.",
+    html: '<strong style="font-weight:700;color:#1E6FB8;">비즈니스</strong>를 위한 시작. 함께 그리는 목표.',
+    text: "비즈니스를 위한 시작. 함께 그리는 목표.",
   },
   pleasure: {
-    html: '<strong style="font-weight:700;color:#F0157F;">취미</strong> · 같은 관심사를 가진 사람들과 만나요.',
-    text: "취미 · 같은 관심사를 가진 사람들과 만나요.",
+    html: '<strong style="font-weight:700;color:#F0157F;">친목</strong>을 위한 시작. 함께 나누는 취향.',
+    text: "친목을 위한 시작. 함께 나누는 취향.",
   },
   both: {
-    html: '<strong style="font-weight:700;color:#141414;">둘 다</strong> · 어디로 이어질지 몰라요.',
-    text: "둘 다 · 어디로 이어질지 몰라요.",
+    html: '<strong style="font-weight:700;color:#1E6FB8;">비즈니스</strong>와 <strong style="font-weight:700;color:#F0157F;">취미</strong>, <strong style="font-weight:700;color:#141414;">둘 다</strong>. 그 끝엔 어떤 이야기가 있을까요?',
+    text: "비즈니스와 취미, 둘 다. 그 끝엔 어떤 이야기가 있을까요?",
   },
 };
 
@@ -64,10 +64,10 @@ type Locale = "en" | "ko";
 function words(p: { firstName: string; email: string; mode: Mode; marketing: boolean; locale: Locale }) {
   if (p.locale === "ko")
     return {
-      subject: "사전 등록이 완료됐어요.",
+      subject: "사전등록이 완료됐어요.",
       preheader: "일찍 함께해 주셔서 고마워요. BoP가 서울에서 열리면 가장 먼저 알려드릴게요.",
       pill: "서울에서 곧 시작해요",
-      title: "등록이 완료됐어요.",
+      title: "사전등록이 완료됐어요.",
       thanksHtml: `${esc(p.firstName)}님, 일찍 함께해 주셔서 고마워요. <br/> BoP가 열리면 <span style="color:#141414;white-space:nowrap;">${esc(p.email)}</span> 주소로 바로 알려드릴게요.`,
       thanksText: `${p.firstName}님, 일찍 함께해 주셔서 고마워요. BoP가 열리면 ${p.email} 주소로 바로 알려드릴게요.`,
       mode: MODE_LINE_KO[p.mode],
