@@ -206,6 +206,11 @@ ${w.privacyLabel}: ${w.privacyUrl}
   return { subject, html, text };
 }
 
+function createdMillis(createdAt: unknown) {
+  const t = createdAt as { toMillis?: () => number } | undefined;
+  return typeof t?.toMillis === "function" ? t.toMillis() : 0;
+}
+
 /**
  * Send the welcome email if this person hasn't had one yet (and hasn't unsubscribed).
  * Never throws: a failed email must not affect the sign-up itself.
@@ -234,8 +239,9 @@ export async function sendWelcomeIfNeeded(id: string) {
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
-        // One welcome per person even if the sign-up is submitted twice at once.
-        "Idempotency-Key": `welcome-${id}`,
+        // One welcome per sign-up even if it's submitted twice at once. Includes when the entry was
+        // created, so a person deleted (e.g. a test) and signed up again within 24h still gets one.
+        "Idempotency-Key": `welcome-${id}-${createdMillis(d.createdAt)}`,
       },
       body: JSON.stringify({
         from: process.env.EMAIL_FROM || "BoP <hello@mail.bop.global>",
