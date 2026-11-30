@@ -1,0 +1,83 @@
+"use server";
+
+import { createHash } from "node:crypto";
+import { FieldValue } from "firebase-admin/firestore";
+import { firestore } from "@/lib/firebase-admin";
+import { validateAll, type Field, type PreSignupInput } from "@/lib/presignup";
+
+export type PreSignupResult = { ok: true } | { ok: false; error: string; field?: Field; step?: number };
+
+const COLLECTION = "presignups";
+
+/** Firestore "already exists" gRPC status code. */
+const ALREADY_EXISTS = 6;
+
+/**
+ * Save a pre-sign-up to Firestore. Runs on the server only.
+ * Everything from the browser is re-checked here, since anyone can call this endpoint directly.
+ */
+export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
+  const input = parse(raw);
+  if (!input) return { ok: false, error: "Something went wrong. Please refresh the page and try again." };
+
+  // Hidden "website" field: people never see it, bots tend to fill it. Pretend it worked.
+  if (input.website) return { ok: true };
+
+  const invalid = validateAll(input);
+  if (invalid) return { ok: false, error: invalid.msg, field: invalid.field, step: invalid.step };
+
+  const email = input.email.trim().toLowerCase();
+  const data = {
+    email,
+    firstName: input.firstName.trim(),
+    mode: input.mode,
+    interests: input.interests,
+    area: input.area,
+    city: "seoul",
+    ageConfirmed19Plus: true,
+    launchEmailsConsent: true, // the same checkbox covers both
+    source: "web",
+  };
+
+  // One document per email, so signing up twice updates the entry instead of duplicating it.
+  // The ID is a hash: emails can contain characters Firestore IDs don't allow (e.g. "/").
+  const docId = createHash("sha256").update(email).digest("hex");
+  let ref;
+  try {
+    ref = firestore().collection(COLLECTION).doc(docId);
+    await ref.create({ ...data, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+  } catch (err) {
+    if (!ref || (err as { code?: number }).code !== ALREADY_EXISTS) {
+      console.error("[presignup] Firestore write failed", err);
+      return { ok: false, error: "We couldn’t save your pre-sign up just now. Please try again in a moment." };
+    }
+    try {
+      await ref.set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    } catch (err2) {
+      console.error("[presignup] Firestore update failed", err2);
+      return { ok: false, error: "We couldn’t save your pre-sign up just now. Please try again in a moment." };
+    }
+  }
+  return { ok: true };
+}
+
+/** Accept only the expected shape and types; anything else is rejected. */
+function parse(raw: unknown): (PreSignupInput & { website: string }) | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" ? v : null);
+  const email = str(r.email), mode = str(r.mode), firstName = str(r.firstName), area = str(r.area);
+  const website = str(r.website ?? "");
+  if (email === null || mode === null || firstName === null || area === null || website === null) return null;
+  if (!Array.isArray(r.interests) || !r.interests.every((v) => typeof v === "string")) return null;
+  if (typeof r.adult !== "boolean") return null;
+  return {
+    email: email.slice(0, 320),
+    mode: mode as PreSignupInput["mode"],
+    interests: r.interests.slice(0, 20) as string[],
+    firstName: firstName.slice(0, 200),
+    area,
+    adult: r.adult,
+    website,
+  };
+}
