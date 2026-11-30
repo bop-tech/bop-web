@@ -5,7 +5,7 @@
 
 export type Mode = "business" | "pleasure" | "both";
 export type Group = "b" | "p";
-export type Field = "email" | "mode" | "tags" | "fname" | "area" | "adult";
+export type Field = "email" | "mode" | "tags" | "fname" | "area" | "privacy" | "adult";
 
 export type PreSignupInput = {
   email: string;
@@ -13,7 +13,12 @@ export type PreSignupInput = {
   interests: string[];
   firstName: string;
   area: string;
+  /** [Required] consent to collection and use of personal information (PIPA). */
+  privacyConsent: boolean;
+  /** [Required] 19 or older. */
   adult: boolean;
+  /** [Optional] consent to BoP news and event emails (promotional). */
+  marketingConsent: boolean;
 };
 
 export const STEPS = 4;
@@ -79,7 +84,10 @@ export function validateStep(step: number, d: PreSignupInput): StepError | null 
     if (!name) return { field: "fname", msg: "Add your first name." };
     if (name.length > MAX_NAME_LENGTH) return { field: "fname", msg: "That name is a bit long. Try a shorter one." };
     if (!AREAS.includes(d.area)) return { field: "area", msg: "Choose the area where you’ll mostly meet." };
+    if (d.privacyConsent !== true)
+      return { field: "privacy", msg: "Please agree to the collection and use of your personal information to pre-sign up." };
     if (d.adult !== true) return { field: "adult", msg: "Please confirm you’re 19 or older." };
+    if (typeof d.marketingConsent !== "boolean") return { field: "privacy", msg: "Something went wrong. Please refresh and try again." };
   }
   return null;
 }

@@ -39,6 +39,12 @@ export default function Home() {
           </div>
         </div>
       </main>
+      <footer className="legal-foot" data-bop-avoid>
+        <a href="/privacy">Privacy</a>
+        <a href="/privacy/ko" lang="ko">
+          개인정보 처리방침
+        </a>
+      </footer>
     </section>
   );
 }

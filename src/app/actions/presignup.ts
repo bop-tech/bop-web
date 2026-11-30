@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "@/lib/firebase-admin";
 import { validateAll, type Field, type PreSignupInput } from "@/lib/presignup";
+import { PRIVACY_POLICY_VERSION } from "@/lib/legal";
 
 export type PreSignupResult = { ok: true } | { ok: false; error: string; field?: Field; step?: number };
 
@@ -27,6 +28,7 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
   if (invalid) return { ok: false, error: invalid.msg, field: invalid.field, step: invalid.step };
 
   const email = input.email.trim().toLowerCase();
+  const now = FieldValue.serverTimestamp();
   const data = {
     email,
     firstName: input.firstName.trim(),
@@ -34,9 +36,13 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
     interests: input.interests,
     area: input.area,
     city: "seoul",
-    ageConfirmed19Plus: true,
-    launchEmailsConsent: true, // the same checkbox covers both
     source: "web",
+    locale: "en",
+    ageConfirmed19Plus: true,
+    // Consent records (proof of what was agreed, when, and to which policy version).
+    // A repeat sign-up records the person's latest choices.
+    privacyConsent: { agreed: true, at: now, policyVersion: PRIVACY_POLICY_VERSION },
+    marketingConsent: { agreed: input.marketingConsent, at: now },
   };
 
   // One document per email, so signing up twice updates the entry instead of duplicating it.
@@ -52,7 +58,8 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
       return { ok: false, error: "We couldn’t save your pre-sign up just now. Please try again in a moment." };
     }
     try {
-      await ref.set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      // Drop the pre-2026-11-30 combined "19+ and launch emails" flag in favour of the records above.
+      await ref.set({ ...data, launchEmailsConsent: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     } catch (err2) {
       console.error("[presignup] Firestore update failed", err2);
       return { ok: false, error: "We couldn’t save your pre-sign up just now. Please try again in a moment." };
@@ -70,14 +77,16 @@ function parse(raw: unknown): (PreSignupInput & { website: string }) | null {
   const website = str(r.website ?? "");
   if (email === null || mode === null || firstName === null || area === null || website === null) return null;
   if (!Array.isArray(r.interests) || !r.interests.every((v) => typeof v === "string")) return null;
-  if (typeof r.adult !== "boolean") return null;
+  if (typeof r.adult !== "boolean" || typeof r.privacyConsent !== "boolean" || typeof r.marketingConsent !== "boolean") return null;
   return {
     email: email.slice(0, 320),
     mode: mode as PreSignupInput["mode"],
     interests: r.interests.slice(0, 20) as string[],
     firstName: firstName.slice(0, 200),
     area,
+    privacyConsent: r.privacyConsent,
     adult: r.adult,
+    marketingConsent: r.marketingConsent,
     website,
   };
 }

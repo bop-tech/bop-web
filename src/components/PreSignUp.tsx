@@ -31,7 +31,9 @@ export default function PreSignUp() {
   const [interests, setInterests] = useState<string[]>([]);
   const [fname, setFname] = useState("");
   const [area, setArea] = useState("");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [adult, setAdult] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [error, setError] = useState<{ msg: string; field?: Field } | null>(null);
   const [done, setDone] = useState(false);
   const [saving, startSaving] = useTransition();
@@ -88,7 +90,7 @@ export default function PreSignUp() {
     if (!field || error?.field === field) setError(null);
   }
 
-  const input = { email, mode, interests, firstName: fname, area, adult };
+  const input = { email, mode, interests, firstName: fname, area, privacyConsent, adult, marketingConsent };
 
   function valid() {
     const err = validateStep(step, input);
@@ -330,21 +332,72 @@ export default function PreSignUp() {
                         ))}
                       </select>
                     </label>
-                    <label className="su-check">
-                      <input
-                        type="checkbox"
-                        id="suAdult"
-                        name="adult"
-                        data-field="adult"
-                        aria-invalid={invalid("adult")}
-                        checked={adult}
-                        onChange={(e) => {
-                          setAdult(e.target.checked);
-                          clearError("adult");
-                        }}
-                      />
-                      <span>I’m 19 or older and happy to get launch emails from BoP.</span>
-                    </label>
+                    <div className="su-consents">
+                      <div className="su-consent">
+                        <label className="su-check">
+                          <input
+                            type="checkbox"
+                            name="privacyConsent"
+                            data-field="privacy"
+                            aria-invalid={invalid("privacy")}
+                            aria-describedby="suPrivacyDetails"
+                            checked={privacyConsent}
+                            onChange={(e) => {
+                              setPrivacyConsent(e.target.checked);
+                              clearError("privacy");
+                            }}
+                          />
+                          <span>
+                            <em className="su-req">Required</em> I agree to the collection and use of my personal information.
+                          </span>
+                        </label>
+                        {/* The four items PIPA requires people to see before consenting. */}
+                        <details className="su-details" id="suPrivacyDetails">
+                          <summary>What this covers</summary>
+                          <dl>
+                            <dt>What we collect</dt>
+                            <dd>Your email, first name, what you’re here for, interests, area, and that you’re 19 or older.</dd>
+                            <dt>Why</dt>
+                            <dd>To manage the pre-sign-up list, tell you when BoP launches, and prepare your first meet-ups.</dd>
+                            <dt>How long we keep it</dt>
+                            <dd>Until you create a BoP account or one year after launch, whichever comes first.</dd>
+                            <dt>Your choice</dt>
+                            <dd>You can say no, but then we can’t add you to the pre-sign-up list.</dd>
+                          </dl>
+                          <a href="/privacy" target="_blank" rel="noopener">
+                            Read the full privacy policy
+                          </a>
+                        </details>
+                      </div>
+                      <label className="su-check">
+                        <input
+                          type="checkbox"
+                          id="suAdult"
+                          name="adult"
+                          data-field="adult"
+                          aria-invalid={invalid("adult")}
+                          checked={adult}
+                          onChange={(e) => {
+                            setAdult(e.target.checked);
+                            clearError("adult");
+                          }}
+                        />
+                        <span>
+                          <em className="su-req">Required</em> I’m 19 or older.
+                        </span>
+                      </label>
+                      <label className="su-check">
+                        <input
+                          type="checkbox"
+                          name="marketingConsent"
+                          checked={marketingConsent}
+                          onChange={(e) => setMarketingConsent(e.target.checked)}
+                        />
+                        <span>
+                          <em className="su-req su-opt-tag">Optional</em> Send me BoP news and events by email. You can unsubscribe anytime.
+                        </span>
+                      </label>
+                    </div>
                   </fieldset>
 
                   {/* Spam trap: hidden from people, often filled in by bots. */}
