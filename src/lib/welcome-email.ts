@@ -84,7 +84,7 @@ export function renderWelcome(p: { firstName: string; email: string; mode: Mode;
           You’re on the list.
         </td></tr>
         <tr><td class="px" align="center" style="padding:20px 40px 0 40px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#6B6B68;">
-          Thanks for joining early, ${esc(p.firstName)}. We’ll write to you at <span style="color:#141414;white-space:nowrap;">${esc(p.email)}</span> the moment BoP opens.
+          Thanks for joining early, ${esc(p.firstName)}. <br/> We’ll write to you at <span style="color:#141414;white-space:nowrap;">${esc(p.email)}</span> the moment BoP opens.
         </td></tr>
 ${
   gif
