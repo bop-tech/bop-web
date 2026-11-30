@@ -19,8 +19,11 @@ function adminApp(): App {
 
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  // Env files store the key on one line with literal "\n"s.
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  // Env files store the key on one line with literal "\n"s. Hosting dashboards (e.g. Vercel) keep
+  // any quotes pasted around the value, so strip those too; .env.local strips them on its own.
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.trim()
+    .replace(/^(['"])([\s\S]*)\1$/, "$2")
+    .replace(/\\n/g, "\n");
   const onGoogleCloud = Boolean(process.env.K_SERVICE || process.env.FIREBASE_CONFIG);
 
   if (clientEmail && privateKey) {
