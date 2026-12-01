@@ -443,6 +443,18 @@ export function startBopNight(options) {
       io.observe(hero);
     }
 
+    // hold still while a dialog covers the hero (bop:hold / bop:release from the page).
+    // A blur over a playing video and a moving canvas can make Chrome on Mac skip drawing the
+    // dialog for a frame (a visible flash), and nobody sees the night under the dialog anyway.
+    var held = false;
+    function onHold() { held = true; if (vid) vid.pause(); }
+    function onRelease() {
+      held = false;
+      if (vid && (visible || !mounted)) { var q = vid.play(); if (q && q.catch) q.catch(function () {}); }
+    }
+    document.addEventListener('bop:hold', onHold);
+    document.addEventListener('bop:release', onRelease);
+
     var opened = false, revealed = false, collided = false, handed = false;
     var trail = [[], []];
     function strangerPos(u) {
@@ -505,7 +517,7 @@ export function startBopNight(options) {
       raf = requestAnimationFrame(frame);
       if (!last) { last = now; wrap.style.background = ''; }
       var dt = Math.min(50, now - last); last = now;
-      if (mounted && !visible) return;
+      if (mounted && (!visible || held)) return;
       t += dt;
       var f = dt / 16.667;
 
@@ -776,6 +788,7 @@ export function startBopNight(options) {
         removeEventListener('keydown', onKey); removeEventListener('resize', onResize); removeEventListener('pointermove', onMove);
         if (hero) hero.removeEventListener('click', onHeroClick);
         if (io) io.disconnect();
+        document.removeEventListener('bop:hold', onHold); document.removeEventListener('bop:release', onRelease);
         if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); vid.remove(); }
         wrap.remove();
         if (current === api) current = null;

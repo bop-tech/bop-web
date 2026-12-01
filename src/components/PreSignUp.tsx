@@ -41,6 +41,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
   const [done, setDone] = useState(false);
   const [saving, startSaving] = useTransition();
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const pressedOutside = useRef(false);
 
   const groups = groupsFor(mode);
 
@@ -70,6 +71,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
     if (!dlg || dlg.open) return;
     dlg.showModal();
     document.documentElement.classList.add("su-open");
+    document.dispatchEvent(new Event("bop:hold")); // pause the night behind the dialog
     setTimeout(() => focusCurrent(), 60);
   }
 
@@ -79,6 +81,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
 
   function onClose() {
     document.documentElement.classList.remove("su-open");
+    document.dispatchEvent(new Event("bop:release"));
     ctaRef.current?.focus({ preventScroll: true });
   }
 
@@ -161,8 +164,13 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
         className="su"
         aria-labelledby="suH"
         onClose={onClose}
+        // Close on a click outside the dialog, but only if the press also started outside:
+        // pressing inside and releasing outside (a small drag) must not close it.
+        onPointerDown={(e) => {
+          pressedOutside.current = e.target === e.currentTarget;
+        }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) close();
+          if (e.target === e.currentTarget && pressedOutside.current) close();
         }}
       >
         <div className="su-in">

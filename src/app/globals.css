@@ -204,10 +204,10 @@ body {
   line-height: 1.45;
   text-align: left;
 }
+/* No backdrop-filter blur here: blurring over the playing video made Chrome on Mac occasionally
+   skip drawing the dialog for a frame (a flash). A slightly darker plain overlay instead. */
 .su::backdrop {
-  background: rgba(10, 10, 18, 0.62);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(10, 10, 18, 0.72);
 }
 .su[open] {
   animation: suIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
@@ -924,4 +924,11 @@ html.su-open {
 }
 .night:lang(ko) .sub {
   font-size: 18px;
+}
+
+/* Fast clicking on choices shouldn't highlight their text. */
+.su-tag,
+.su-opt {
+  -webkit-user-select: none;
+  user-select: none;
 }
