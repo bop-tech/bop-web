@@ -5,12 +5,14 @@
 
 export type Mode = "business" | "pleasure" | "both";
 export type Group = "b" | "p";
-export type Field = "email" | "mode" | "tags" | "fname" | "area" | "privacy" | "adult";
+export type Field = "email" | "mode" | "tags" | "other" | "fname" | "area" | "privacy" | "adult";
 
 export type PreSignupInput = {
   email: string;
   mode: Mode | "";
   interests: string[];
+  /** Free-text "Other" interest (optional; "" when empty). */
+  interestOther: string;
   firstName: string;
   area: string;
   /** [Required] consent to collection and use of personal information (PIPA). */
@@ -24,6 +26,12 @@ export type PreSignupInput = {
 export const STEPS = 4;
 export const MAX_PICKS = 5;
 export const MAX_NAME_LENGTH = 50;
+export const MAX_OTHER_LENGTH = 60;
+
+/** Tidy the "Other" interest: no control characters, single spaces, trimmed. */
+export function cleanOther(v: string) {
+  return v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+}
 
 export const KEY: Record<Mode, Group | "both"> = { business: "b", pleasure: "p", both: "both" };
 export const LABEL = { b: "Business", p: "Pleasure", both: "Both" } as const;
@@ -74,7 +82,9 @@ export function validateStep(step: number, d: PreSignupInput, locale: Locale = "
     return { field: "mode", msg: e.mode };
   if (step === 3) {
     const allowed = new Set(groupsFor(d.mode).flatMap((g) => INTERESTS[g]));
-    if (d.interests.length === 0) return { field: "tags", msg: e.tagsNone };
+    const other = cleanOther(d.interestOther);
+    if (d.interests.length === 0 && !other) return { field: "tags", msg: e.tagsNone };
+    if (other.length > MAX_OTHER_LENGTH) return { field: "other", msg: e.otherLong(MAX_OTHER_LENGTH) };
     if (
       d.interests.length > MAX_PICKS ||
       new Set(d.interests).size !== d.interests.length ||

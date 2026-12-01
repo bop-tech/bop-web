@@ -7,6 +7,8 @@ import {
   INTERESTS,
   KEY,
   MAX_NAME_LENGTH,
+  MAX_OTHER_LENGTH,
+  cleanOther,
   MAX_PICKS,
   MODES,
   STEPS,
@@ -32,6 +34,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
   const [email, setEmail] = useState("");
   const [mode, setMode] = useState<Mode | "">("");
   const [interests, setInterests] = useState<string[]>([]);
+  const [interestOther, setInterestOther] = useState("");
   const [fname, setFname] = useState("");
   const [area, setArea] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
@@ -96,7 +99,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
     if (!field || error?.field === field) setError(null);
   }
 
-  const input = { email, mode, interests, firstName: fname, area, privacyConsent, adult, marketingConsent };
+  const input = { email, mode, interests, interestOther, firstName: fname, area, privacyConsent, adult, marketingConsent };
 
   function valid() {
     const err = validateStep(step, input, locale);
@@ -192,7 +195,11 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                   aria-hidden="true"
                 />
                 <strong>{f.done.title(fname.trim())}</strong>
-                <span className="su-hint">{f.done.hint(email.trim())}</span>
+                <span className="su-hint">
+                  {f.done.hint(email.trim())}
+                  <br />
+                  <small className="su-updated">{f.done.updated}</small>
+                </span>
                 <div className="su-tags">
                   <span className={`su-chip ${modeKey}`}>{t.groups[modeKey]}</span>
                   <span className="su-chip n">{label(area)}</span>
@@ -201,6 +208,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                       {label(v)}
                     </span>
                   ))}
+                  {cleanOther(interestOther) && <span className="su-chip n">{cleanOther(interestOther)}</span>}
                 </div>
                 <button type="button" className="su-btn su-next" onClick={close}>
                   {f.done.button}
@@ -301,6 +309,24 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                       {f.tags.picked(interests.length, MAX_PICKS)}
                       {interests.length >= MAX_PICKS ? f.tags.full : ""}
                     </p>
+                    <label className="su-lbl su-other" htmlFor="suOther">
+                      {f.tags.other}
+                      <input
+                        className="su-field"
+                        id="suOther"
+                        name="interestOther"
+                        autoComplete="off"
+                        placeholder={f.tags.otherPlaceholder}
+                        maxLength={MAX_OTHER_LENGTH}
+                        data-field="other"
+                        aria-invalid={invalid("other")}
+                        value={interestOther}
+                        onChange={(e) => {
+                          setInterestOther(e.target.value);
+                          clearError();
+                        }}
+                      />
+                    </label>
                   </fieldset>
 
                   <fieldset className="su-step" data-step="4" hidden={step !== 4}>

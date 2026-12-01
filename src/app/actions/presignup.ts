@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "@/lib/firebase-admin";
-import { validateAll, type Field, type PreSignupInput } from "@/lib/presignup";
+import { cleanOther, validateAll, type Field, type PreSignupInput } from "@/lib/presignup";
 import { PRIVACY_POLICY_VERSION } from "@/lib/legal";
 import { sendWelcomeIfNeeded } from "@/lib/welcome-email";
 import { COPY, isLocale } from "@/lib/i18n";
@@ -39,6 +39,7 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
     firstName: input.firstName.trim(),
     mode: input.mode,
     interests: input.interests,
+    interestOther: cleanOther(input.interestOther),
     area: input.area,
     city: "seoul",
     source: "web",
@@ -86,11 +87,14 @@ function parse(raw: unknown): (PreSignupInput & { website: string }) | null {
   const website = str(r.website ?? "");
   if (email === null || mode === null || firstName === null || area === null || website === null) return null;
   if (!Array.isArray(r.interests) || !r.interests.every((v) => typeof v === "string")) return null;
+  const interestOther = str(r.interestOther ?? "");
+  if (interestOther === null) return null;
   if (typeof r.adult !== "boolean" || typeof r.privacyConsent !== "boolean" || typeof r.marketingConsent !== "boolean") return null;
   return {
     email: email.slice(0, 320),
     mode: mode as PreSignupInput["mode"],
     interests: r.interests.slice(0, 20) as string[],
+    interestOther: interestOther.slice(0, 500),
     firstName: firstName.slice(0, 200),
     area,
     privacyConsent: r.privacyConsent,

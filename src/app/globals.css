@@ -834,10 +834,12 @@ html.su-open {
   font-weight: 600;
 }
 
-/* ---------- no accidental text highlighting on the landing page ----------
+/* ---------- no accidental text highlighting on the landing page or in the pre-sign-up pop-up ----------
    Clicking/double-clicking the night (to BoP people) shouldn't select the copy.
    Form fields stay fully selectable/editable; the privacy pages are untouched. */
-.night {
+.night,
+.night .su {
+  /* the pop-up is listed too: <dialog> resets selection to "text" by default */
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -926,9 +928,15 @@ html.su-open {
   font-size: 18px;
 }
 
-/* Fast clicking on choices shouldn't highlight their text. */
-.su-tag,
-.su-opt {
-  -webkit-user-select: none;
-  user-select: none;
+/* "Other" interest box under the interest chips */
+.su-other .su-field {
+  height: 46px;
+  font-size: 16px;
+}
+/* "Signed up before? We've updated your details." on the final screen */
+.su-updated {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
 }

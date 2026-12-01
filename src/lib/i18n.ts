@@ -33,7 +33,14 @@ type Copy = {
     step: (n: number, of: number) => string;
     email: { q: string; hint: string; label: string };
     mode: { q: string };
-    tags: { q: string; hint: string; picked: (n: number, max: number) => string; full: string };
+    tags: {
+      q: string;
+      hint: string;
+      picked: (n: number, max: number) => string;
+      full: string;
+      other: string;
+      otherPlaceholder: string;
+    };
     about: { q: string; name: string; namePlaceholder: string; area: string; areaPlaceholder: string };
     consent: {
       required: string;
@@ -49,7 +56,7 @@ type Copy = {
     next: string;
     submit: string;
     saving: string;
-    done: { title: (name: string) => string; hint: (email: string) => string; button: string };
+    done: { title: (name: string) => string; hint: (email: string) => string; updated: string; button: string };
     offline: string;
   };
   modes: Record<Mode, { title: string; blurb: string }>;
@@ -61,6 +68,7 @@ type Copy = {
     mode: string;
     tagsNone: string;
     tagsMax: (max: number) => string;
+    otherLong: (max: number) => string;
     name: string;
     nameLong: string;
     area: string;
@@ -107,6 +115,8 @@ const en: Copy = {
       hint: "Pick up to 5. We’ll use these for your first plans.",
       picked: (n, max) => `${n} of ${max} picked`,
       full: ". Unpick one to swap.",
+      other: "Other",
+      otherPlaceholder: "Something else? e.g. Climbing, Jazz",
     },
     about: {
       q: "A bit about you.",
@@ -137,6 +147,7 @@ const en: Copy = {
     done: {
       title: (name) => `You’re on the list, ${name}.`,
       hint: (email) => `We’ll email ${email} when BoP opens in Seoul.`,
+      updated: "Signed up before? We’ve updated your details.",
       button: "Done",
     },
     offline: "We couldn’t reach BoP. Check your connection and try again.",
@@ -152,8 +163,9 @@ const en: Copy = {
   errors: {
     email: "Enter a valid email address, like you@example.com.",
     mode: "Pick Business, Pleasure or Both.",
-    tagsNone: "Pick at least one thing you’re into.",
+    tagsNone: "Pick at least one thing you’re into, or type your own under Other.",
     tagsMax: (max) => `Pick up to ${max} from the list.`,
+    otherLong: (max) => `Keep “Other” to ${max} characters or fewer.`,
     name: "Add your first name.",
     nameLong: "That name is a bit long. Try a shorter one.",
     area: "Choose the area where you’ll mostly meet.",
@@ -223,6 +235,8 @@ const ko: Copy = {
       hint: "최대 5개까지 골라주세요. 첫 약속을 잡을 때 참고할게요.",
       picked: (n, max) => `${max}개 중 ${n}개 선택`,
       full: " · 바꾸려면 하나를 해제하세요.",
+      other: "기타",
+      otherPlaceholder: "다른 관심사가 있나요? 예: 클라이밍, 재즈",
     },
     about: {
       q: "간단히 알려주세요.",
@@ -253,6 +267,7 @@ const ko: Copy = {
     done: {
       title: (name) => `${name}님, 등록이 완료됐어요.`,
       hint: (email) => `BoP가 서울에서 열리면 ${email} 주소로 알려드릴게요.`,
+      updated: "이전에 등록하셨다면, 새로 입력하신 정보로 업데이트했어요.",
       button: "완료",
     },
     offline: "BoP에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
@@ -295,8 +310,9 @@ const ko: Copy = {
   errors: {
     email: "올바른 이메일 주소를 입력해 주세요. (예: you@example.com)",
     mode: "비즈니스, 취미, 둘 다 중 하나를 골라주세요.",
-    tagsNone: "좋아하는 것을 하나 이상 골라주세요.",
+    tagsNone: "좋아하는 것을 하나 이상 고르거나, 기타에 직접 입력해 주세요.",
     tagsMax: (max) => `목록에서 최대 ${max}개까지 골라주세요.`,
+    otherLong: (max) => `기타는 ${max}자 이내로 입력해 주세요.`,
     name: "이름을 입력해 주세요.",
     nameLong: "이름이 조금 길어요. 짧게 입력해 주세요.",
     area: "주로 만날 지역을 골라주세요.",
