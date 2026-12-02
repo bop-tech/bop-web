@@ -11,8 +11,8 @@ export type PreSignupInput = {
   email: string;
   mode: Mode | "";
   interests: string[];
-  /** Free-text "Other" interest (optional; "" when empty). */
-  interestOther: string;
+  /** Free-text "Other" interest under each group (optional; "" when empty). */
+  interestOther: Record<Group, string>;
   firstName: string;
   area: string;
   /** [Required] consent to collection and use of personal information (PIPA). */
@@ -37,8 +37,8 @@ export const KEY: Record<Mode, Group | "both"> = { business: "b", pleasure: "p",
 export const LABEL = { b: "Business", p: "Pleasure", both: "Both" } as const;
 
 export const INTERESTS: Record<Group, string[]> = {
-  b: ["Startups", "Product & design", "Investing", "Marketing", "Tech & AI", "Career moves", "Freelancing", "Language exchange"],
-  p: ["Running", "Cafés", "Food spots", "Live music", "Art & exhibitions", "Hiking", "Board games", "Photography"],
+  b: ["Startups", "Product & design", "Investing", "Marketing", "Tech & AI", "Career moves", "Freelancing", "Networking"],
+  p: ["Running", "Cafés", "Food spots", "Live music", "Art & exhibitions", "Hiking", "Board games", "Photography", "Language exchange"],
 };
 
 export const MODES: { value: Mode; title: string; blurb: string; dot: string }[] = [
@@ -56,7 +56,7 @@ export const AREAS = [
   "Yeouido",
   "Jamsil / Songpa",
   "Somewhere else in Seoul",
-  "Not in Seoul yet",
+  "Not sure yet",
 ];
 
 import { COPY, type Locale } from "@/lib/i18n";
@@ -82,9 +82,10 @@ export function validateStep(step: number, d: PreSignupInput, locale: Locale = "
     return { field: "mode", msg: e.mode };
   if (step === 3) {
     const allowed = new Set(groupsFor(d.mode).flatMap((g) => INTERESTS[g]));
-    const other = cleanOther(d.interestOther);
-    if (d.interests.length === 0 && !other) return { field: "tags", msg: e.tagsNone };
-    if (other.length > MAX_OTHER_LENGTH) return { field: "other", msg: e.otherLong(MAX_OTHER_LENGTH) };
+    // Only the "Other" boxes of the groups on screen count (Business, Pleasure, or both).
+    const others = groupsFor(d.mode).map((g) => cleanOther(d.interestOther?.[g] ?? ""));
+    if (d.interests.length === 0 && !others.some(Boolean)) return { field: "tags", msg: e.tagsNone };
+    if (others.some((o) => o.length > MAX_OTHER_LENGTH)) return { field: "other", msg: e.otherLong(MAX_OTHER_LENGTH) };
     if (
       d.interests.length > MAX_PICKS ||
       new Set(d.interests).size !== d.interests.length ||

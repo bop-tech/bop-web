@@ -17,7 +17,7 @@ const afacadFlux = Afacad_Flux({
 export const metadata: Metadata = {
   title: "BoP — Work, fun, or both.",
   description:
-    "Meet people who share your interests or ambitions, and actually meet them. Pre-sign up for the BoP launch in Seoul.",
+    "Find people who share your interests or ambitions, and actually meet them. Pre-sign up for the BoP launch in Seoul.",
   alternates: { languages: { en: "/", ko: "/ko" } },
 };
 

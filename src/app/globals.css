@@ -928,10 +928,13 @@ html.su-open {
   font-size: 18px;
 }
 
-/* "Other" interest box under the interest chips */
-.su-other .su-field {
-  height: 46px;
-  font-size: 16px;
+/* "Other" box under each interest group (Business / Pleasure) */
+.su-field.su-other {
+  height: 44px;
+  margin-top: 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  padding: 0 18px;
 }
 /* "Signed up before? We've updated your details." on the final screen */
 .su-updated {
@@ -939,4 +942,15 @@ html.su-open {
   margin-top: 6px;
   font-size: 13px;
   color: var(--muted);
+}
+/* Filled "Other" boxes take their group's colour, like a picked interest. */
+.su-field.su-other.b:not(:placeholder-shown) {
+  background: #e2eef5;
+  color: #0e4f75;
+  border-color: var(--biz);
+}
+.su-field.su-other.p:not(:placeholder-shown) {
+  background: #ffe4f2;
+  color: #b0005f;
+  border-color: var(--ple);
 }

@@ -15,6 +15,7 @@ import {
   groupsFor,
   validateStep,
   type Field,
+  type Group,
   type Mode,
 } from "@/lib/presignup";
 import { COPY, optionLabel, type Locale } from "@/lib/i18n";
@@ -34,7 +35,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
   const [email, setEmail] = useState("");
   const [mode, setMode] = useState<Mode | "">("");
   const [interests, setInterests] = useState<string[]>([]);
-  const [interestOther, setInterestOther] = useState("");
+  const [interestOther, setInterestOther] = useState<Record<Group, string>>({ b: "", p: "" });
   const [fname, setFname] = useState("");
   const [area, setArea] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
@@ -208,7 +209,13 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                       {label(v)}
                     </span>
                   ))}
-                  {cleanOther(interestOther) && <span className="su-chip n">{cleanOther(interestOther)}</span>}
+                  {groups.map((g) =>
+                    cleanOther(interestOther[g]) ? (
+                      <span key={`other-${g}`} className={`su-chip ${g}`}>
+                        {cleanOther(interestOther[g])}
+                      </span>
+                    ) : null,
+                  )}
                 </div>
                 <button type="button" className="su-btn su-next" onClick={close}>
                   {f.done.button}
@@ -302,6 +309,22 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                               );
                             })}
                           </div>
+                          <input
+                            className={`su-field su-other ${g}`}
+                            name={`interestOther-${g}`}
+                            autoComplete="off"
+                            aria-label={`${t.groups[g]} – ${locale === "ko" ? "기타" : "Other"}`}
+                            placeholder={f.tags.other[g]}
+                            maxLength={MAX_OTHER_LENGTH}
+                            data-field={gi === 0 ? "other" : undefined}
+                            aria-invalid={gi === 0 ? invalid("other") : undefined}
+                            value={interestOther[g]}
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              setInterestOther((prev) => ({ ...prev, [g]: v }));
+                              clearError();
+                            }}
+                          />
                         </div>
                       ))}
                     </div>
@@ -309,24 +332,6 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                       {f.tags.picked(interests.length, MAX_PICKS)}
                       {interests.length >= MAX_PICKS ? f.tags.full : ""}
                     </p>
-                    <label className="su-lbl su-other" htmlFor="suOther">
-                      {f.tags.other}
-                      <input
-                        className="su-field"
-                        id="suOther"
-                        name="interestOther"
-                        autoComplete="off"
-                        placeholder={f.tags.otherPlaceholder}
-                        maxLength={MAX_OTHER_LENGTH}
-                        data-field="other"
-                        aria-invalid={invalid("other")}
-                        value={interestOther}
-                        onChange={(e) => {
-                          setInterestOther(e.target.value);
-                          clearError();
-                        }}
-                      />
-                    </label>
                   </fieldset>
 
                   <fieldset className="su-step" data-step="4" hidden={step !== 4}>

@@ -38,8 +38,8 @@ type Copy = {
       hint: string;
       picked: (n: number, max: number) => string;
       full: string;
-      other: string;
-      otherPlaceholder: string;
+      /** Placeholder of the "Other" box under each group. */
+      other: { b: string; p: string };
     };
     about: { q: string; name: string; namePlaceholder: string; area: string; areaPlaceholder: string };
     consent: {
@@ -93,14 +93,14 @@ const en: Copy = {
     ["a basketball game", "p"],
     ["a creative collaboration", "b"],
   ],
-  sub: ["Meet people who share your interests", "or ambitions, and actually meet them."],
+  sub: ["Find people who share your interests", "or ambitions, and actually meet them."],
   cta: "Pre-sign up",
   hint: "Tap the city to BoP two people.",
   privacy: { href: "/privacy", label: "Privacy" },
   meta: {
     title: "BoP — Work, fun, or both.",
     description:
-      "Meet people who share your interests or ambitions, and actually meet them. Pre-sign up for the BoP launch in Seoul.",
+      "Find people who share your interests or ambitions, and actually meet them. Pre-sign up for the BoP launch in Seoul.",
   },
   night: { cityName: "Seoul", labels: ["a founder in Seongsu", "a producer in Hongdae"], plans: null },
   form: {
@@ -115,8 +115,7 @@ const en: Copy = {
       hint: "Pick up to 5. We’ll use these for your first plans.",
       picked: (n, max) => `${n} of ${max} picked`,
       full: ". Unpick one to swap.",
-      other: "Other",
-      otherPlaceholder: "Something else? e.g. Climbing, Jazz",
+      other: { b: "Other — e.g. Fundraising, UX research", p: "Other — e.g. Climbing, Jazz" },
     },
     about: {
       q: "A bit about you.",
@@ -235,8 +234,7 @@ const ko: Copy = {
       hint: "최대 5개까지 골라주세요. 첫 약속을 잡을 때 참고할게요.",
       picked: (n, max) => `${max}개 중 ${n}개 선택`,
       full: " · 바꾸려면 하나를 해제하세요.",
-      other: "기타",
-      otherPlaceholder: "다른 관심사가 있나요? 예: 클라이밍, 재즈",
+      other: { b: "기타 — 예: 투자 유치, UX 리서치", p: "기타 — 예: 클라이밍, 재즈" },
     },
     about: {
       q: "간단히 알려주세요.",
@@ -287,6 +285,7 @@ const ko: Copy = {
     "Career moves": "커리어",
     Freelancing: "프리랜서",
     "Language exchange": "언어 교환",
+    Networking: "네트워킹",
     Running: "러닝",
     Cafés: "카페",
     "Food spots": "맛집",
@@ -305,7 +304,7 @@ const ko: Copy = {
     Yeouido: "여의도",
     "Jamsil / Songpa": "잠실 / 송파",
     "Somewhere else in Seoul": "서울의 다른 지역",
-    "Not in Seoul yet": "아직 서울에 없어요",
+    "Not sure yet": "아직 잘 모르겠어요",
   },
   errors: {
     email: "올바른 이메일 주소를 입력해 주세요. (예: you@example.com)",
