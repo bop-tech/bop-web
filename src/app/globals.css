@@ -954,3 +954,9 @@ html.su-open {
   color: #b0005f;
   border-color: var(--ple);
 }
+/* "Optional" next to a field label */
+.su-optional {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+}

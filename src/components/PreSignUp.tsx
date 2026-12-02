@@ -8,6 +8,7 @@ import {
   KEY,
   MAX_NAME_LENGTH,
   MAX_OTHER_LENGTH,
+  MAX_HOMETOWN_LENGTH,
   cleanOther,
   MAX_PICKS,
   MODES,
@@ -38,6 +39,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
   const [interestOther, setInterestOther] = useState<Record<Group, string>>({ b: "", p: "" });
   const [fname, setFname] = useState("");
   const [area, setArea] = useState("");
+  const [hometown, setHometown] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [adult, setAdult] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
@@ -100,7 +102,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
     if (!field || error?.field === field) setError(null);
   }
 
-  const input = { email, mode, interests, interestOther, firstName: fname, area, privacyConsent, adult, marketingConsent };
+  const input = { email, mode, interests, interestOther, firstName: fname, area, hometown, privacyConsent, adult, marketingConsent };
 
   function valid() {
     const err = validateStep(step, input, locale);
@@ -375,6 +377,26 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                           </option>
                         ))}
                       </select>
+                    </label>
+                    <label className="su-lbl" htmlFor="suFrom">
+                      <span>
+                        {f.about.from} <span className="su-optional">{f.about.optional}</span>
+                      </span>
+                      <input
+                        className="su-field"
+                        id="suFrom"
+                        name="hometown"
+                        autoComplete="off"
+                        placeholder={f.about.fromPlaceholder}
+                        maxLength={MAX_HOMETOWN_LENGTH}
+                        data-field="hometown"
+                        aria-invalid={invalid("hometown")}
+                        value={hometown}
+                        onChange={(e) => {
+                          setHometown(e.target.value);
+                          clearError("hometown");
+                        }}
+                      />
                     </label>
                     <div className="su-consents">
                       <div className="su-consent">

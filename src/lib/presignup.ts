@@ -5,7 +5,7 @@
 
 export type Mode = "business" | "pleasure" | "both";
 export type Group = "b" | "p";
-export type Field = "email" | "mode" | "tags" | "other" | "fname" | "area" | "privacy" | "adult";
+export type Field = "email" | "mode" | "tags" | "other" | "hometown" | "fname" | "area" | "privacy" | "adult";
 
 export type PreSignupInput = {
   email: string;
@@ -15,6 +15,8 @@ export type PreSignupInput = {
   interestOther: Record<Group, string>;
   firstName: string;
   area: string;
+  /** [Optional] "Where are you from?", free text ("" when empty). */
+  hometown: string;
   /** [Required] consent to collection and use of personal information (PIPA). */
   privacyConsent: boolean;
   /** [Required] 19 or older. */
@@ -27,6 +29,7 @@ export const STEPS = 4;
 export const MAX_PICKS = 5;
 export const MAX_NAME_LENGTH = 50;
 export const MAX_OTHER_LENGTH = 60;
+export const MAX_HOMETOWN_LENGTH = 60;
 
 /** Tidy the "Other" interest: no control characters, single spaces, trimmed. */
 export function cleanOther(v: string) {
@@ -97,6 +100,8 @@ export function validateStep(step: number, d: PreSignupInput, locale: Locale = "
     const name = d.firstName.trim();
     if (!name) return { field: "fname", msg: e.name };
     if (name.length > MAX_NAME_LENGTH) return { field: "fname", msg: e.nameLong };
+    if (cleanOther(d.hometown ?? "").length > MAX_HOMETOWN_LENGTH)
+      return { field: "hometown", msg: e.hometownLong(MAX_HOMETOWN_LENGTH) };
     if (!AREAS.includes(d.area)) return { field: "area", msg: e.area };
     if (d.privacyConsent !== true)
       return { field: "privacy", msg: e.privacy };

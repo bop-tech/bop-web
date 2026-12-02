@@ -41,7 +41,16 @@ type Copy = {
       /** Placeholder of the "Other" box under each group. */
       other: { b: string; p: string };
     };
-    about: { q: string; name: string; namePlaceholder: string; area: string; areaPlaceholder: string };
+    about: {
+      q: string;
+      name: string;
+      namePlaceholder: string;
+      area: string;
+      areaPlaceholder: string;
+      from: string;
+      optional: string;
+      fromPlaceholder: string;
+    };
     consent: {
       required: string;
       optional: string;
@@ -71,6 +80,7 @@ type Copy = {
     otherLong: (max: number) => string;
     name: string;
     nameLong: string;
+    hometownLong: (max: number) => string;
     area: string;
     privacy: string;
     adult: string;
@@ -123,6 +133,9 @@ const en: Copy = {
       namePlaceholder: "Ji-won",
       area: "Where in Seoul will you mostly meet?",
       areaPlaceholder: "Choose an area",
+      from: "Where are you from?",
+      optional: "Optional",
+      fromPlaceholder: "e.g. Busan, Toronto, Lyon",
     },
     consent: {
       required: "Required",
@@ -130,7 +143,7 @@ const en: Copy = {
       privacy: "I agree to the collection and use of my personal information.",
       covers: "What this covers",
       items: [
-        ["What we collect", "Your email, first name, what you’re here for, interests, area, and that you’re 19 or older."],
+        ["What we collect", "Your email, first name, what you’re here for, interests, area, that you’re 19 or older, and where you’re from if you add it."],
         ["Why", "To manage the pre-sign-up list, tell you when BoP launches, and prepare your first meet-ups."],
         ["How long we keep it", "Until you create a BoP account or one year after launch, whichever comes first."],
         ["Your choice", "You can say no, but then we can’t add you to the pre-sign-up list."],
@@ -167,6 +180,7 @@ const en: Copy = {
     otherLong: (max) => `Keep “Other” to ${max} characters or fewer.`,
     name: "Add your first name.",
     nameLong: "That name is a bit long. Try a shorter one.",
+    hometownLong: (max) => `Keep “Where are you from?” to ${max} characters or fewer.`,
     area: "Choose the area where you’ll mostly meet.",
     privacy: "Please agree to the collection and use of your personal information to pre-sign up.",
     adult: "Please confirm you’re 19 or older.",
@@ -242,6 +256,9 @@ const ko: Copy = {
       namePlaceholder: "지원",
       area: "서울 어디에서 주로 만나실 건가요?",
       areaPlaceholder: "지역 선택",
+      from: "어디에서 오셨나요?",
+      optional: "선택",
+      fromPlaceholder: "예: 부산, 토론토, 리옹",
     },
     consent: {
       required: "필수",
@@ -249,7 +266,7 @@ const ko: Copy = {
       privacy: "개인정보 수집·이용에 동의합니다.",
       covers: "자세히 보기",
       items: [
-        ["수집 항목", "이메일 주소, 이름, 이용 목적, 관심사, 주로 만날 지역, 만 19세 이상 여부"],
+        ["수집 항목", "이메일 주소, 이름, 이용 목적, 관심사, 주로 만날 지역, 만 19세 이상 여부, (입력한 경우) 출신 지역"],
         ["수집 목적", "사전 등록자 관리, BoP 출시 안내, 첫 만남 준비"],
         ["보유 기간", "BoP 회원 가입 시 또는 출시 후 1년 중 먼저 오는 시점까지"],
         ["동의 거부 권리", "동의를 거부할 수 있으나, 이 경우 사전 등록이 불가능합니다."],
@@ -314,6 +331,7 @@ const ko: Copy = {
     otherLong: (max) => `기타는 ${max}자 이내로 입력해 주세요.`,
     name: "이름을 입력해 주세요.",
     nameLong: "이름이 조금 길어요. 짧게 입력해 주세요.",
+    hometownLong: (max) => `출신 지역은 ${max}자 이내로 입력해 주세요.`,
     area: "주로 만날 지역을 골라주세요.",
     privacy: "사전 등록을 하려면 개인정보 수집·이용에 동의해 주세요.",
     adult: "만 19세 이상인지 확인해 주세요.",
