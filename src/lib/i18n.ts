@@ -50,6 +50,7 @@ type Copy = {
       from: string;
       optional: string;
       fromPlaceholder: string;
+      gender: string;
     };
     consent: {
       required: string;
@@ -72,6 +73,7 @@ type Copy = {
   groups: { b: string; p: string; both: string };
   interests: Record<string, string>;
   areas: Record<string, string>;
+  genders: Record<string, string>;
   errors: {
     email: string;
     mode: string;
@@ -135,7 +137,8 @@ const en: Copy = {
       areaPlaceholder: "Choose an area",
       from: "Where are you from?",
       optional: "Optional",
-      fromPlaceholder: "e.g. Busan, Toronto, Lyon",
+      fromPlaceholder: "e.g. Seoul, Tokyo, USA, England",
+      gender: "Gender",
     },
     consent: {
       required: "Required",
@@ -143,7 +146,7 @@ const en: Copy = {
       privacy: "I agree to the collection and use of my personal information.",
       covers: "What this covers",
       items: [
-        ["What we collect", "Your email, first name, what you’re here for, interests, area, that you’re 19 or older, and where you’re from if you add it."],
+        ["What we collect", "Your email, first name, what you’re here for, interests, area, that you’re 19 or older, and your gender and where you’re from if you add them."],
         ["Why", "To manage the pre-sign-up list, tell you when BoP launches, and prepare your first meet-ups."],
         ["How long we keep it", "Until you create a BoP account or one year after launch, whichever comes first."],
         ["Your choice", "You can say no, but then we can’t add you to the pre-sign-up list."],
@@ -172,6 +175,7 @@ const en: Copy = {
   groups: { b: "Business", p: "Pleasure", both: "Both" },
   interests: {},
   areas: {},
+  genders: {},
   errors: {
     email: "Enter a valid email address, like you@example.com.",
     mode: "Pick Business, Pleasure or Both.",
@@ -258,7 +262,8 @@ const ko: Copy = {
       areaPlaceholder: "지역 선택",
       from: "어디에서 오셨나요?",
       optional: "선택",
-      fromPlaceholder: "예: 부산, 토론토, 리옹",
+      fromPlaceholder: "예: 서울, 도쿄, 미국, 영국",
+      gender: "성별",
     },
     consent: {
       required: "필수",
@@ -266,7 +271,7 @@ const ko: Copy = {
       privacy: "개인정보 수집·이용에 동의합니다.",
       covers: "자세히 보기",
       items: [
-        ["수집 항목", "이메일 주소, 이름, 이용 목적, 관심사, 주로 만날 지역, 만 19세 이상 여부, (입력한 경우) 출신 지역"],
+        ["수집 항목", "이메일 주소, 이름, 이용 목적, 관심사, 주로 만날 지역, 만 19세 이상 여부, (입력한 경우) 성별·출신 지역"],
         ["수집 목적", "사전 등록자 관리, BoP 출시 안내, 첫 만남 준비"],
         ["보유 기간", "BoP 회원 가입 시 또는 출시 후 1년 중 먼저 오는 시점까지"],
         ["동의 거부 권리", "동의를 거부할 수 있으나, 이 경우 사전 등록이 불가능합니다."],
@@ -323,6 +328,11 @@ const ko: Copy = {
     "Somewhere else in Seoul": "서울의 다른 지역",
     "Not sure yet": "아직 잘 모르겠어요",
   },
+  genders: {
+    Male: "남성",
+    Female: "여성",
+    Other: "기타",
+  },
   errors: {
     email: "올바른 이메일 주소를 입력해 주세요. (예: you@example.com)",
     mode: "비즈니스, 취미, 둘 다 중 하나를 골라주세요.",
@@ -346,5 +356,5 @@ export const COPY: Record<Locale, Copy> = { en, ko };
 /** Translate a stored English option (interest or area) for display. */
 export function optionLabel(locale: Locale, value: string) {
   const t = COPY[locale];
-  return t.interests[value] ?? t.areas[value] ?? value;
+  return t.interests[value] ?? t.areas[value] ?? t.genders[value] ?? value;
 }

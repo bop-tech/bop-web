@@ -16,7 +16,7 @@ When you **pre-sign up** on our website (bop.global), we collect:
 | Type | Information |
 |---|---|
 | Required | Email address, first name, what you're here for (Business, Pleasure or Both), interests (up to 5 picked, plus any you type in), the area of Seoul where you'll mostly meet, and confirmation that you are 19 or older |
-| Optional | Where you're from, if you choose to tell us |
+| Optional | Your gender and where you're from, if you choose to tell us |
 | Generated automatically | While you use the website, our hosting provider's server logs may record your IP address, browser and device information, and the time of access. |
 
 We collect this information directly from you through the pre-sign-up form.
@@ -25,7 +25,7 @@ We collect this information directly from you through the pre-sign-up form.
 
 1. To manage the pre-sign-up list and prevent duplicate entries
 2. To tell you when BoP launches (a launch email)
-3. To prepare the service and your first suggested meet-ups, using your interests, area and, if given, where you're from
+3. To prepare the service and your first suggested meet-ups, using your interests, area and, if given, your gender and where you're from
 4. Only if you separately agree: to send news, events and other promotional messages about BoP
 
 ## 3. How long we keep it
@@ -108,7 +108,7 @@ We will post any changes on our website at least 7 days before they take effect,
 
 **Change history**
 
-- Effective December 9, 2026 (published December 2, 2026): added the optional "where you're from" item and interests you type in yourself
+- Effective December 9, 2026 (published December 2, 2026): added the optional "gender" and "where you're from" items and interests you type in yourself
 - Effective December 7, 2026 (published November 30, 2026): added Resend, Inc. as our email provider; stated the night-time limit on promotional emails and how to unsubscribe
 - November 30, 2026: first version
 

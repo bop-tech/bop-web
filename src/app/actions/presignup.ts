@@ -44,6 +44,7 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
     interestOtherPleasure: groupsFor(input.mode).includes("p") ? cleanOther(input.interestOther.p) : "",
     area: input.area,
     hometown: cleanOther(input.hometown),
+    gender: input.gender,
     city: "seoul",
     source: "web",
     locale,
@@ -96,6 +97,8 @@ function parse(raw: unknown): (PreSignupInput & { website: string }) | null {
   if (otherB === null || otherP === null) return null;
   const hometown = str(r.hometown ?? "");
   if (hometown === null) return null;
+  const gender = str(r.gender ?? "");
+  if (gender === null) return null;
   if (typeof r.adult !== "boolean" || typeof r.privacyConsent !== "boolean" || typeof r.marketingConsent !== "boolean") return null;
   return {
     email: email.slice(0, 320),
@@ -105,6 +108,7 @@ function parse(raw: unknown): (PreSignupInput & { website: string }) | null {
     firstName: firstName.slice(0, 200),
     area,
     hometown: hometown.slice(0, 500),
+    gender: gender.slice(0, 50),
     privacyConsent: r.privacyConsent,
     adult: r.adult,
     marketingConsent: r.marketingConsent,

@@ -954,6 +954,22 @@ html.su-open {
   color: #b0005f;
   border-color: var(--ple);
 }
+/* Gender: single-choice pills in a neutral ink highlight (no pink/blue). */
+.su-gender {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.su-gender legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+.su-tag.n input:checked + span {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
 /* "Optional" next to a field label */
 .su-optional {
   font-weight: 500;

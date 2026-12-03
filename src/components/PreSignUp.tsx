@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState, useTransition, type CSSPropertie
 import { submitPreSignup } from "@/app/actions/presignup";
 import {
   AREAS,
+  GENDERS,
   INTERESTS,
   KEY,
   MAX_NAME_LENGTH,
@@ -40,6 +41,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
   const [fname, setFname] = useState("");
   const [area, setArea] = useState("");
   const [hometown, setHometown] = useState("");
+  const [gender, setGender] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [adult, setAdult] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
@@ -102,7 +104,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
     if (!field || error?.field === field) setError(null);
   }
 
-  const input = { email, mode, interests, interestOther, firstName: fname, area, hometown, privacyConsent, adult, marketingConsent };
+  const input = { email, mode, interests, interestOther, firstName: fname, area, hometown, gender, privacyConsent, adult, marketingConsent };
 
   function valid() {
     const err = validateStep(step, input, locale);
@@ -398,6 +400,31 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                         }}
                       />
                     </label>
+                    <fieldset className="su-lbl su-gender">
+                      <legend>
+                        {f.about.gender} <span className="su-optional">{f.about.optional}</span>
+                      </legend>
+                      <div className="su-tags">
+                        {GENDERS.map((v, i) => (
+                          <label key={v} className="su-tag n">
+                            <input
+                              type="radio"
+                              name="gender"
+                              value={v}
+                              checked={gender === v}
+                              data-field={i === 0 ? "gender" : undefined}
+                              onChange={() => {}}
+                              // Tapping the picked option again clears it (the field is optional).
+                              onClick={() => {
+                                setGender((prev) => (prev === v ? "" : v));
+                                clearError("gender");
+                              }}
+                            />
+                            <span>{label(v)}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                     <div className="su-consents">
                       <div className="su-consent">
                         <label className="su-check">

@@ -5,7 +5,7 @@
 
 export type Mode = "business" | "pleasure" | "both";
 export type Group = "b" | "p";
-export type Field = "email" | "mode" | "tags" | "other" | "hometown" | "fname" | "area" | "privacy" | "adult";
+export type Field = "email" | "mode" | "tags" | "other" | "hometown" | "gender" | "fname" | "area" | "privacy" | "adult";
 
 export type PreSignupInput = {
   email: string;
@@ -17,6 +17,8 @@ export type PreSignupInput = {
   area: string;
   /** [Optional] "Where are you from?", free text ("" when empty). */
   hometown: string;
+  /** [Optional] one of GENDERS, or "" when not picked. */
+  gender: string;
   /** [Required] consent to collection and use of personal information (PIPA). */
   privacyConsent: boolean;
   /** [Required] 19 or older. */
@@ -49,6 +51,9 @@ export const MODES: { value: Mode; title: string; blurb: string; dot: string }[]
   { value: "pleasure", title: "Pleasure", blurb: "A shared interest.", dot: "d-p" },
   { value: "both", title: "Both", blurb: "See where it goes.", dot: "d-both" },
 ];
+
+/** Gender options (optional). Stored in English; labels are translated in i18n. */
+export const GENDERS = ["Male", "Female", "Other"];
 
 export const AREAS = [
   "Gangnam / Yeoksam",
@@ -103,6 +108,7 @@ export function validateStep(step: number, d: PreSignupInput, locale: Locale = "
     if (cleanOther(d.hometown ?? "").length > MAX_HOMETOWN_LENGTH)
       return { field: "hometown", msg: e.hometownLong(MAX_HOMETOWN_LENGTH) };
     if (!AREAS.includes(d.area)) return { field: "area", msg: e.area };
+    if ((d.gender ?? "") !== "" && !GENDERS.includes(d.gender)) return { field: "gender", msg: e.generic };
     if (d.privacyConsent !== true)
       return { field: "privacy", msg: e.privacy };
     if (d.adult !== true) return { field: "adult", msg: e.adult };
