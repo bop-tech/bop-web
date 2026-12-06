@@ -1,6 +1,6 @@
 /**
  * Site copy in English and Korean.
- * Stored values (mode, interests, area) stay in English in Firestore whatever the visitor's language,
+ * Stored values (mode, interests, sex, age range) stay in English in Firestore whatever the visitor's language,
  * so the sign-up list sorts and counts the same; only what people see is translated.
  */
 
@@ -36,8 +36,7 @@ type Copy = {
     tags: {
       q: string;
       hint: string;
-      picked: (n: number, max: number) => string;
-      full: string;
+      picked: (n: number) => string;
       /** Placeholder of the "Other" box under each group. */
       other: { b: string; p: string };
     };
@@ -45,12 +44,13 @@ type Copy = {
       q: string;
       name: string;
       namePlaceholder: string;
-      area: string;
-      areaPlaceholder: string;
-      from: string;
-      optional: string;
-      fromPlaceholder: string;
-      gender: string;
+      nationality: string;
+      nationalityPlaceholder: string;
+      based: string;
+      basedPlaceholder: string;
+      sex: string;
+      age: string;
+      agePlaceholder: string;
     };
     consent: {
       required: string;
@@ -72,18 +72,20 @@ type Copy = {
   modes: Record<Mode, { title: string; blurb: string }>;
   groups: { b: string; p: string; both: string };
   interests: Record<string, string>;
-  areas: Record<string, string>;
-  genders: Record<string, string>;
+  /** Labels for sex and age-range options. */
+  pills: Record<string, string>;
   errors: {
     email: string;
     mode: string;
     tagsNone: string;
-    tagsMax: (max: number) => string;
     otherLong: (max: number) => string;
     name: string;
     nameLong: string;
-    hometownLong: (max: number) => string;
-    area: string;
+    nationality: string;
+    based: string;
+    basedLong: (max: number) => string;
+    sex: string;
+    age: string;
     privacy: string;
     adult: string;
     generic: string;
@@ -107,7 +109,7 @@ const en: Copy = {
   ],
   sub: ["Find people who share your interests", "or ambitions, and actually meet them."],
   cta: "Pre-sign up",
-  hint: "Tap the city to BoP two people.",
+  hint: "Tap and see",
   privacy: { href: "/privacy", label: "Privacy" },
   meta: {
     title: "BoP — Work, fun, or both.",
@@ -124,21 +126,21 @@ const en: Copy = {
     mode: { q: "What are you here for?" },
     tags: {
       q: "What are you into?",
-      hint: "Pick up to 5. We’ll use these for your first plans.",
-      picked: (n, max) => `${n} of ${max} picked`,
-      full: ". Unpick one to swap.",
+      hint: "Pick as many as you like, or add your own under Other. We’ll use these for your first plans.",
+      picked: (n) => `${n} picked`,
       other: { b: "Other — e.g. Fundraising, UX research", p: "Other — e.g. Climbing, Jazz" },
     },
     about: {
       q: "A bit about you.",
-      name: "First name",
-      namePlaceholder: "Ji-won",
-      area: "Where in Seoul will you mostly meet?",
-      areaPlaceholder: "Choose an area",
-      from: "Where are you from?",
-      optional: "Optional",
-      fromPlaceholder: "e.g. Seoul, Tokyo, USA, England",
-      gender: "Gender",
+      name: "Name",
+      namePlaceholder: "Jane Doe",
+      nationality: "Nationality",
+      nationalityPlaceholder: "Choose a country",
+      based: "Where are you mostly based?",
+      basedPlaceholder: "e.g. Seongsu, Gangnam, Busan",
+      sex: "Sex",
+      age: "Age range",
+      agePlaceholder: "Choose your age range",
     },
     consent: {
       required: "Required",
@@ -146,7 +148,7 @@ const en: Copy = {
       privacy: "I agree to the collection and use of my personal information.",
       covers: "What this covers",
       items: [
-        ["What we collect", "Your email, first name, what you’re here for, interests, area, that you’re 19 or older, and your gender and where you’re from if you add them."],
+        ["What we collect", "Your email, name, what you’re here for, interests, nationality, where you’re mostly based, sex, age range, and that you’re 19 or older."],
         ["Why", "To manage the pre-sign-up list, tell you when BoP launches, and prepare your first meet-ups."],
         ["How long we keep it", "Until you create a BoP account or one year after launch, whichever comes first."],
         ["Your choice", "You can say no, but then we can’t add you to the pre-sign-up list."],
@@ -174,18 +176,19 @@ const en: Copy = {
   },
   groups: { b: "Business", p: "Pleasure", both: "Both" },
   interests: {},
-  areas: {},
-  genders: {},
+  pills: {},
   errors: {
     email: "Enter a valid email address, like you@example.com.",
     mode: "Pick Business, Pleasure or Both.",
     tagsNone: "Pick at least one thing you’re into, or type your own under Other.",
-    tagsMax: (max) => `Pick up to ${max} from the list.`,
     otherLong: (max) => `Keep “Other” to ${max} characters or fewer.`,
-    name: "Add your first name.",
+    name: "Add your name.",
     nameLong: "That name is a bit long. Try a shorter one.",
-    hometownLong: (max) => `Keep “Where are you from?” to ${max} characters or fewer.`,
-    area: "Choose the area where you’ll mostly meet.",
+    nationality: "Choose your nationality.",
+    based: "Tell us where you’re mostly based.",
+    basedLong: (max) => `Keep “Where are you mostly based?” to ${max} characters or fewer.`,
+    sex: "Choose your sex.",
+    age: "Choose your age range.",
     privacy: "Please agree to the collection and use of your personal information to pre-sign up.",
     adult: "Please confirm you’re 19 or older.",
     generic: "Something went wrong. Please refresh and try again.",
@@ -209,7 +212,7 @@ const ko: Copy = {
   ],
   sub: ["관심사나 목표가 통하는 사람들을", "온라인 말고, 진짜로 만나 보세요."],
   cta: "사전 등록하기",
-  hint: "도시를 탭하면 두 사람이 BoP 돼요.",
+  hint: "탭해 보세요",
   privacy: { href: "/privacy/ko", label: "개인정보 처리방침" },
   meta: {
     title: "BoP — 비즈니스부터 가벼운 만남까지, 원하는 대로",
@@ -249,21 +252,21 @@ const ko: Copy = {
     mode: { q: "어떤 만남을 찾고 있나요?" },
     tags: {
       q: "어떤 걸 좋아하세요?",
-      hint: "최대 5개까지 골라주세요. 첫 약속을 잡을 때 참고할게요.",
-      picked: (n, max) => `${max}개 중 ${n}개 선택`,
-      full: " · 바꾸려면 하나를 해제하세요.",
+      hint: "원하는 만큼 고르거나, 기타에 직접 입력해 주세요. 첫 약속을 잡을 때 참고할게요.",
+      picked: (n) => `${n}개 선택`,
       other: { b: "기타 — 예: 투자 유치, UX 리서치", p: "기타 — 예: 클라이밍, 재즈" },
     },
     about: {
       q: "간단히 알려주세요.",
       name: "이름",
-      namePlaceholder: "지원",
-      area: "서울 어디에서 주로 만나실 건가요?",
-      areaPlaceholder: "지역 선택",
-      from: "어디에서 오셨나요?",
-      optional: "선택",
-      fromPlaceholder: "예: 서울, 도쿄, 미국, 영국",
-      gender: "성별",
+      namePlaceholder: "홍길동",
+      nationality: "국적",
+      nationalityPlaceholder: "국가 선택",
+      based: "주로 어디에서 지내세요?",
+      basedPlaceholder: "예: 성수, 강남, 부산",
+      sex: "성별",
+      age: "연령대",
+      agePlaceholder: "연령대 선택",
     },
     consent: {
       required: "필수",
@@ -271,7 +274,7 @@ const ko: Copy = {
       privacy: "개인정보 수집·이용에 동의합니다.",
       covers: "자세히 보기",
       items: [
-        ["수집 항목", "이메일 주소, 이름, 이용 목적, 관심사, 주로 만날 지역, 만 19세 이상 여부, (입력한 경우) 성별·출신 지역"],
+        ["수집 항목", "이메일 주소, 이름, 이용 목적, 관심사, 국적, 주로 지내는 지역, 성별, 연령대, 만 19세 이상 여부"],
         ["수집 목적", "사전 등록자 관리, BoP 출시 안내, 첫 만남 준비"],
         ["보유 기간", "BoP 회원 가입 시 또는 출시 후 1년 중 먼저 오는 시점까지"],
         ["동의 거부 권리", "동의를 거부할 수 있으나, 이 경우 사전 등록이 불가능합니다."],
@@ -299,50 +302,44 @@ const ko: Copy = {
   },
   groups: { b: "비즈니스", p: "취미", both: "둘 다" },
   interests: {
-    Startups: "스타트업",
-    "Product & design": "프로덕트·디자인",
-    Investing: "투자",
-    Marketing: "마케팅",
-    "Tech & AI": "테크·AI",
-    "Career moves": "커리어",
-    Freelancing: "프리랜서",
-    "Language exchange": "언어 교환",
+    Startup: "스타트업",
+    "Product & Design": "프로덕트 디자인",
+    Investment: "투자",
+    Creative: "크리에이티브",
+    "Engineering & AI": "AI & 개발",
+    Career: "커리어",
+    "Side projects": "사이드 프로젝트",
     Networking: "네트워킹",
+    Medical: "의학",
+    Entertainment: "엔터테인먼트",
     Running: "러닝",
-    Cafés: "카페",
-    "Food spots": "맛집",
-    "Live music": "라이브 공연",
-    "Art & exhibitions": "전시·미술",
-    Hiking: "등산",
-    "Board games": "보드게임",
+    "Cafe & Food": "맛집 & 카페",
+    "Live Sports": "스포츠 관람",
+    Music: "음악",
+    "Arts & Exhibition": "예술 & 전시회",
+    Gaming: "게임",
+    "Sports & Wellness": "운동 & 건강",
     Photography: "사진",
+    "Language exchange": "언어교류",
+    Volunteer: "봉사활동",
   },
-  areas: {
-    "Gangnam / Yeoksam": "강남 / 역삼",
-    Seongsu: "성수",
-    "Hongdae / Hapjeong / Yeonnam": "홍대 / 합정 / 연남",
-    "Itaewon / Hannam": "이태원 / 한남",
-    "Jongno / Euljiro": "종로 / 을지로",
-    Yeouido: "여의도",
-    "Jamsil / Songpa": "잠실 / 송파",
-    "Somewhere else in Seoul": "서울의 다른 지역",
-    "Not sure yet": "아직 잘 모르겠어요",
-  },
-  genders: {
+  pills: {
     Male: "남성",
     Female: "여성",
-    Other: "기타",
+    "60 and above": "60세 이상",
   },
   errors: {
     email: "올바른 이메일 주소를 입력해 주세요. (예: you@example.com)",
     mode: "비즈니스, 취미, 둘 다 중 하나를 골라주세요.",
     tagsNone: "좋아하는 것을 하나 이상 고르거나, 기타에 직접 입력해 주세요.",
-    tagsMax: (max) => `목록에서 최대 ${max}개까지 골라주세요.`,
     otherLong: (max) => `기타는 ${max}자 이내로 입력해 주세요.`,
     name: "이름을 입력해 주세요.",
     nameLong: "이름이 조금 길어요. 짧게 입력해 주세요.",
-    hometownLong: (max) => `출신 지역은 ${max}자 이내로 입력해 주세요.`,
-    area: "주로 만날 지역을 골라주세요.",
+    nationality: "국적을 골라주세요.",
+    based: "주로 지내는 곳을 입력해 주세요.",
+    basedLong: (max) => `주로 지내는 곳은 ${max}자 이내로 입력해 주세요.`,
+    sex: "성별을 골라주세요.",
+    age: "연령대를 골라주세요.",
     privacy: "사전 등록을 하려면 개인정보 수집·이용에 동의해 주세요.",
     adult: "만 19세 이상인지 확인해 주세요.",
     generic: "문제가 생겼어요. 새로고침 후 다시 시도해 주세요.",
@@ -353,8 +350,8 @@ const ko: Copy = {
 
 export const COPY: Record<Locale, Copy> = { en, ko };
 
-/** Translate a stored English option (interest or area) for display. */
+/** Translate a stored English option (interest, sex or age range) for display. */
 export function optionLabel(locale: Locale, value: string) {
   const t = COPY[locale];
-  return t.interests[value] ?? t.areas[value] ?? t.genders[value] ?? value;
+  return t.interests[value] ?? t.pills[value] ?? value;
 }

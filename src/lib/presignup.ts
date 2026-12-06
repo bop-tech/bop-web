@@ -5,7 +5,7 @@
 
 export type Mode = "business" | "pleasure" | "both";
 export type Group = "b" | "p";
-export type Field = "email" | "mode" | "tags" | "other" | "hometown" | "gender" | "fname" | "area" | "privacy" | "adult";
+export type Field = "email" | "mode" | "tags" | "other" | "fname" | "nationality" | "based" | "sex" | "age" | "privacy" | "adult";
 
 export type PreSignupInput = {
   email: string;
@@ -14,11 +14,14 @@ export type PreSignupInput = {
   /** Free-text "Other" interest under each group (optional; "" when empty). */
   interestOther: Record<Group, string>;
   firstName: string;
-  area: string;
-  /** [Optional] "Where are you from?", free text ("" when empty). */
-  hometown: string;
-  /** [Optional] one of GENDERS, or "" when not picked. */
-  gender: string;
+  /** [Required] ISO country code from COUNTRIES, e.g. "KR". */
+  nationality: string;
+  /** [Required] "Where are you mostly based?", free text. */
+  based: string;
+  /** [Required] one of SEXES. */
+  sex: string;
+  /** [Required] one of AGE_RANGES. */
+  ageRange: string;
   /** [Required] consent to collection and use of personal information (PIPA). */
   privacyConsent: boolean;
   /** [Required] 19 or older. */
@@ -28,10 +31,9 @@ export type PreSignupInput = {
 };
 
 export const STEPS = 4;
-export const MAX_PICKS = 5;
 export const MAX_NAME_LENGTH = 50;
 export const MAX_OTHER_LENGTH = 60;
-export const MAX_HOMETOWN_LENGTH = 60;
+export const MAX_BASED_LENGTH = 60;
 
 /** Tidy the "Other" interest: no control characters, single spaces, trimmed. */
 export function cleanOther(v: string) {
@@ -42,8 +44,8 @@ export const KEY: Record<Mode, Group | "both"> = { business: "b", pleasure: "p",
 export const LABEL = { b: "Business", p: "Pleasure", both: "Both" } as const;
 
 export const INTERESTS: Record<Group, string[]> = {
-  b: ["Startups", "Product & design", "Investing", "Marketing", "Tech & AI", "Career moves", "Freelancing", "Networking"],
-  p: ["Running", "Cafés", "Food spots", "Live music", "Art & exhibitions", "Hiking", "Board games", "Photography", "Language exchange"],
+  b: ["Startup", "Product & Design", "Investment", "Creative", "Engineering & AI", "Career", "Side projects", "Networking", "Medical", "Entertainment"],
+  p: ["Running", "Cafe & Food", "Live Sports", "Music", "Arts & Exhibition", "Gaming", "Sports & Wellness", "Photography", "Language exchange", "Volunteer"],
 };
 
 export const MODES: { value: Mode; title: string; blurb: string; dot: string }[] = [
@@ -52,22 +54,14 @@ export const MODES: { value: Mode; title: string; blurb: string; dot: string }[]
   { value: "both", title: "Both", blurb: "See where it goes.", dot: "d-both" },
 ];
 
-/** Gender options (optional). Stored in English; labels are translated in i18n. */
-export const GENDERS = ["Male", "Female", "Other"];
+/** Sex options. Stored in English; labels are translated in i18n. */
+export const SEXES = ["Male", "Female"];
 
-export const AREAS = [
-  "Gangnam / Yeoksam",
-  "Seongsu",
-  "Hongdae / Hapjeong / Yeonnam",
-  "Itaewon / Hannam",
-  "Jongno / Euljiro",
-  "Yeouido",
-  "Jamsil / Songpa",
-  "Somewhere else in Seoul",
-  "Not sure yet",
-];
+/** Age range options. Stored as shown; labels are translated in i18n where needed. */
+export const AGE_RANGES = ["19~24", "25~29", "30~34", "35~39", "40~44", "45~49", "50~54", "55~59", "60 and above"];
 
 import { COPY, type Locale } from "@/lib/i18n";
+import { COUNTRIES } from "@/lib/countries";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -94,21 +88,20 @@ export function validateStep(step: number, d: PreSignupInput, locale: Locale = "
     const others = groupsFor(d.mode).map((g) => cleanOther(d.interestOther?.[g] ?? ""));
     if (d.interests.length === 0 && !others.some(Boolean)) return { field: "tags", msg: e.tagsNone };
     if (others.some((o) => o.length > MAX_OTHER_LENGTH)) return { field: "other", msg: e.otherLong(MAX_OTHER_LENGTH) };
-    if (
-      d.interests.length > MAX_PICKS ||
-      new Set(d.interests).size !== d.interests.length ||
-      !d.interests.every((v) => allowed.has(v))
-    )
-      return { field: "tags", msg: e.tagsMax(MAX_PICKS) };
+    // Any number of picks, as long as each is a real option for the chosen mode.
+    if (new Set(d.interests).size !== d.interests.length || !d.interests.every((v) => allowed.has(v)))
+      return { field: "tags", msg: e.generic };
   }
   if (step === 4) {
     const name = d.firstName.trim();
     if (!name) return { field: "fname", msg: e.name };
     if (name.length > MAX_NAME_LENGTH) return { field: "fname", msg: e.nameLong };
-    if (cleanOther(d.hometown ?? "").length > MAX_HOMETOWN_LENGTH)
-      return { field: "hometown", msg: e.hometownLong(MAX_HOMETOWN_LENGTH) };
-    if (!AREAS.includes(d.area)) return { field: "area", msg: e.area };
-    if ((d.gender ?? "") !== "" && !GENDERS.includes(d.gender)) return { field: "gender", msg: e.generic };
+    if (!Object.hasOwn(COUNTRIES, d.nationality)) return { field: "nationality", msg: e.nationality };
+    const based = cleanOther(d.based ?? "");
+    if (!based) return { field: "based", msg: e.based };
+    if (based.length > MAX_BASED_LENGTH) return { field: "based", msg: e.basedLong(MAX_BASED_LENGTH) };
+    if (!SEXES.includes(d.sex)) return { field: "sex", msg: e.sex };
+    if (!AGE_RANGES.includes(d.ageRange)) return { field: "age", msg: e.age };
     if (d.privacyConsent !== true)
       return { field: "privacy", msg: e.privacy };
     if (d.adult !== true) return { field: "adult", msg: e.adult };

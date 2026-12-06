@@ -1,17 +1,16 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
 import { submitPreSignup } from "@/app/actions/presignup";
 import {
-  AREAS,
-  GENDERS,
+  AGE_RANGES,
+  SEXES,
   INTERESTS,
   KEY,
   MAX_NAME_LENGTH,
   MAX_OTHER_LENGTH,
-  MAX_HOMETOWN_LENGTH,
+  MAX_BASED_LENGTH,
   cleanOther,
-  MAX_PICKS,
   MODES,
   STEPS,
   groupsFor,
@@ -21,6 +20,7 @@ import {
   type Mode,
 } from "@/lib/presignup";
 import { COPY, optionLabel, type Locale } from "@/lib/i18n";
+import { COUNTRIES } from "@/lib/countries";
 
 /** The "Pre-sign up" button plus the 4-step pre-sign-up dialog it opens. */
 export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
@@ -39,9 +39,10 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
   const [interests, setInterests] = useState<string[]>([]);
   const [interestOther, setInterestOther] = useState<Record<Group, string>>({ b: "", p: "" });
   const [fname, setFname] = useState("");
-  const [area, setArea] = useState("");
-  const [hometown, setHometown] = useState("");
-  const [gender, setGender] = useState("");
+  const [nationality, setNationality] = useState("");
+  const [based, setBased] = useState("");
+  const [sex, setSex] = useState("");
+  const [ageRange, setAgeRange] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [adult, setAdult] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
@@ -52,6 +53,43 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
   const pressedOutside = useRef(false);
 
   const groups = groupsFor(mode);
+
+  // Countries in the visitor's language, A→Z (가나다 in Korean).
+  const countries = useMemo(() => {
+    const i = locale === "ko" ? 1 : 0;
+    const collator = new Intl.Collator(locale);
+    return Object.entries(COUNTRIES)
+      .map(([code, names]) => [code, names[i]] as const)
+      .sort((a, b) => collator.compare(a[1], b[1]));
+  }, [locale]);
+
+  /** A required single-choice row of pills (sex). */
+  function pills(field: "sex", legend: string, options: string[], value: string, set: (v: string) => void) {
+    return (
+      <fieldset className="su-lbl su-pills">
+        <legend>{legend}</legend>
+        <div className="su-tags">
+          {options.map((v, i) => (
+            <label key={v} className="su-tag n">
+              <input
+                type="radio"
+                name={field}
+                value={v}
+                checked={value === v}
+                data-field={i === 0 ? field : undefined}
+                aria-invalid={i === 0 ? invalid(field) : undefined}
+                onChange={() => {
+                  set(v);
+                  clearError(field);
+                }}
+              />
+              <span>{label(v)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
 
   /** Focus the first usable field of the visible step (or the success panel). */
   function focusCurrent(n = step) {
@@ -104,7 +142,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
     if (!field || error?.field === field) setError(null);
   }
 
-  const input = { email, mode, interests, interestOther, firstName: fname, area, hometown, gender, privacyConsent, adult, marketingConsent };
+  const input = { email, mode, interests, interestOther, firstName: fname, nationality, based, sex, ageRange, privacyConsent, adult, marketingConsent };
 
   function valid() {
     const err = validateStep(step, input, locale);
@@ -207,7 +245,6 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                 </span>
                 <div className="su-tags">
                   <span className={`su-chip ${modeKey}`}>{t.groups[modeKey]}</span>
-                  <span className="su-chip n">{label(area)}</span>
                   {interests.map((v) => (
                     <span key={v} className={`su-chip ${INTERESTS.b.includes(v) ? "b" : "p"}`}>
                       {label(v)}
@@ -303,7 +340,6 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                                     name="interest"
                                     value={v}
                                     checked={checked}
-                                    disabled={!checked && interests.length >= MAX_PICKS}
                                     data-field={gi === 0 && vi === 0 ? "tags" : undefined}
                                     aria-invalid={gi === 0 && vi === 0 ? invalid("tags") : undefined}
                                     onChange={(e) => toggleInterest(v, e.target.checked)}
@@ -333,8 +369,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                       ))}
                     </div>
                     <p className="su-picked">
-                      {f.tags.picked(interests.length, MAX_PICKS)}
-                      {interests.length >= MAX_PICKS ? f.tags.full : ""}
+                      {f.tags.picked(interests.length)}
                     </p>
                   </fieldset>
 
@@ -346,7 +381,7 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                         className="su-field"
                         id="suName"
                         name="fname"
-                        autoComplete="given-name"
+                        autoComplete="name"
                         placeholder={f.about.namePlaceholder}
                         maxLength={MAX_NAME_LENGTH}
                         data-field="fname"
@@ -358,73 +393,69 @@ export default function PreSignUp({ locale = "en" }: { locale?: Locale }) {
                         }}
                       />
                     </label>
-                    <label className="su-lbl" htmlFor="suArea">
-                      {f.about.area}
+                    <label className="su-lbl" htmlFor="suNationality">
+                      {f.about.nationality}
                       <select
                         className="su-field"
-                        id="suArea"
-                        name="area"
-                        data-field="area"
-                        aria-invalid={invalid("area")}
-                        value={area}
+                        id="suNationality"
+                        name="nationality"
+                        data-field="nationality"
+                        aria-invalid={invalid("nationality")}
+                        value={nationality}
                         onChange={(e) => {
-                          setArea(e.target.value);
-                          clearError("area");
+                          setNationality(e.target.value);
+                          clearError("nationality");
                         }}
                       >
-                        <option value="">{f.about.areaPlaceholder}</option>
-                        {AREAS.map((a) => (
-                          <option key={a} value={a}>
-                            {label(a)}
+                        <option value="">{f.about.nationalityPlaceholder}</option>
+                        {countries.map(([code, name]) => (
+                          <option key={code} value={code}>
+                            {name}
                           </option>
                         ))}
                       </select>
                     </label>
-                    <label className="su-lbl" htmlFor="suFrom">
-                      <span>
-                        {f.about.from} <span className="su-optional">{f.about.optional}</span>
-                      </span>
+                    <label className="su-lbl" htmlFor="suBased">
+                      {f.about.based}
                       <input
                         className="su-field"
-                        id="suFrom"
-                        name="hometown"
+                        id="suBased"
+                        name="based"
                         autoComplete="off"
-                        placeholder={f.about.fromPlaceholder}
-                        maxLength={MAX_HOMETOWN_LENGTH}
-                        data-field="hometown"
-                        aria-invalid={invalid("hometown")}
-                        value={hometown}
+                        placeholder={f.about.basedPlaceholder}
+                        maxLength={MAX_BASED_LENGTH}
+                        data-field="based"
+                        aria-invalid={invalid("based")}
+                        value={based}
                         onChange={(e) => {
-                          setHometown(e.target.value);
-                          clearError("hometown");
+                          setBased(e.target.value);
+                          clearError("based");
                         }}
                       />
                     </label>
-                    <fieldset className="su-lbl su-gender">
-                      <legend>
-                        {f.about.gender} <span className="su-optional">{f.about.optional}</span>
-                      </legend>
-                      <div className="su-tags">
-                        {GENDERS.map((v, i) => (
-                          <label key={v} className="su-tag n">
-                            <input
-                              type="radio"
-                              name="gender"
-                              value={v}
-                              checked={gender === v}
-                              data-field={i === 0 ? "gender" : undefined}
-                              onChange={() => {}}
-                              // Tapping the picked option again clears it (the field is optional).
-                              onClick={() => {
-                                setGender((prev) => (prev === v ? "" : v));
-                                clearError("gender");
-                              }}
-                            />
-                            <span>{label(v)}</span>
-                          </label>
+                    {pills("sex", f.about.sex, SEXES, sex, setSex)}
+                    <label className="su-lbl" htmlFor="suAge">
+                      {f.about.age}
+                      <select
+                        className="su-field"
+                        id="suAge"
+                        name="age"
+                        data-field="age"
+                        aria-invalid={invalid("age")}
+                        value={ageRange}
+                        onChange={(e) => {
+                          setAgeRange(e.target.value);
+                          clearError("age");
+                        }}
+                      >
+                        <option value="">{f.about.agePlaceholder}</option>
+                        {AGE_RANGES.map((v) => (
+                          <option key={v} value={v}>
+                            {label(v)}
+                          </option>
                         ))}
-                      </div>
-                    </fieldset>
+                      </select>
+                    </label>
                     <div className="su-consents">
                       <div className="su-consent">
                         <label className="su-check">

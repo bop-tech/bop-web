@@ -16,7 +16,7 @@ export default function Landing({ locale }: { locale: Locale }) {
     <section className="night" data-bop-night lang={locale}>
       <BopNight locale={locale} />
       <header className="nav" data-bop-rise style={rise(0)}>
-        <Image src="/bop-wordmark.png" alt="BoP" width={64} height={22} priority />
+        <Image src="/bop-wordmark.png" alt="BoP" width={76} height={26} priority />
         <LangSwitch locale={locale} />
       </header>
       <main className="hero">

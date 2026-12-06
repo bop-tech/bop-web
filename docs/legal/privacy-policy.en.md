@@ -15,8 +15,7 @@ When you **pre-sign up** on our website (bop.global), we collect:
 
 | Type | Information |
 |---|---|
-| Required | Email address, first name, what you're here for (Business, Pleasure or Both), interests (up to 5 picked, plus any you type in), the area of Seoul where you'll mostly meet, and confirmation that you are 19 or older |
-| Optional | Your gender and where you're from, if you choose to tell us |
+| Required | Email address, name, what you're here for (Business, Pleasure or Both), interests (picked from the list or typed in), your nationality, where you're mostly based, your sex, your age range, and confirmation that you are 19 or older |
 | Generated automatically | While you use the website, our hosting provider's server logs may record your IP address, browser and device information, and the time of access. |
 
 We collect this information directly from you through the pre-sign-up form.
@@ -25,7 +24,7 @@ We collect this information directly from you through the pre-sign-up form.
 
 1. To manage the pre-sign-up list and prevent duplicate entries
 2. To tell you when BoP launches (a launch email)
-3. To prepare the service and your first suggested meet-ups, using your interests, area and, if given, your gender and where you're from
+3. To prepare the service and your first suggested meet-ups, using your interests, nationality, where you're mostly based, sex and age range
 4. Only if you separately agree: to send news, events and other promotional messages about BoP
 
 ## 3. How long we keep it
@@ -49,7 +48,7 @@ We use the following providers to run the service. As a result, your information
 |---|---|---|---|---|
 | Google LLC (USA), via Firebase / Google Cloud | Stores pre-sign-ups (Cloud Firestore); staff sign-in | The pre-sign-up information in section 1 | Stored in **South Korea (Seoul region)** · sent over the network when you pre-sign up | Until the contract ends or the retention period in section 3 ends |
 | Vercel Inc. (USA) | Hosts the website and processes pre-sign-up requests | The information you enter in the form; access logs (such as IP address) | The USA and other countries where Vercel operates servers · sent over the network when you submit the form or visit the site | Processed when your request is handled; access logs are deleted after 1 hour |
-| Resend, Inc. (USA) | Sends the launch email and, if you agreed, promotional emails | Email address, first name | Japan (Tokyo region) · sent over the network when an email is sent | Until Resend's sending-log retention period ends or the contract ends |
+| Resend, Inc. (USA) | Sends the launch email and, if you agreed, promotional emails | Email address, name | Japan (Tokyo region) · sent over the network when an email is sent | Until Resend's sending-log retention period ends or the contract ends |
 
 - If you do not want your information transferred abroad, you can choose not to pre-sign up. You won't be added to the list or receive the launch email.
 - We will update this policy if these providers or their roles change.
@@ -108,7 +107,7 @@ We will post any changes on our website at least 7 days before they take effect,
 
 **Change history**
 
-- Effective December 9, 2026 (published December 2, 2026): added the optional "gender" and "where you're from" items and interests you type in yourself
+- Effective December 9, 2026 (published December 2, 2026): added nationality, where you're mostly based, sex and age range as required items and interests you type in yourself; removed the area of Seoul where you'll mostly meet
 - Effective December 7, 2026 (published November 30, 2026): added Resend, Inc. as our email provider; stated the night-time limit on promotional emails and how to unsubscribe
 - November 30, 2026: first version
 

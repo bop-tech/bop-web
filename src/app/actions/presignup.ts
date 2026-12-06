@@ -42,9 +42,10 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
     // "Other" text only for the groups that match the chosen mode.
     interestOtherBusiness: groupsFor(input.mode).includes("b") ? cleanOther(input.interestOther.b) : "",
     interestOtherPleasure: groupsFor(input.mode).includes("p") ? cleanOther(input.interestOther.p) : "",
-    area: input.area,
-    hometown: cleanOther(input.hometown),
-    gender: input.gender,
+    nationality: input.nationality,
+    based: cleanOther(input.based),
+    sex: input.sex,
+    ageRange: input.ageRange,
     city: "seoul",
     source: "web",
     locale,
@@ -71,7 +72,7 @@ export async function submitPreSignup(raw: unknown): Promise<PreSignupResult> {
     }
     try {
       // Drop the pre-2026-11-30 combined "19+ and launch emails" flag in favour of the records above.
-      await ref.set({ ...data, launchEmailsConsent: FieldValue.delete(), interestOther: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      await ref.set({ ...data, launchEmailsConsent: FieldValue.delete(), interestOther: FieldValue.delete(), area: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     } catch (err2) {
       console.error("[presignup] Firestore update failed", err2);
       return { ok: false, error: e.saveFailed };
@@ -87,18 +88,16 @@ function parse(raw: unknown): (PreSignupInput & { website: string }) | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" ? v : null);
-  const email = str(r.email), mode = str(r.mode), firstName = str(r.firstName), area = str(r.area);
+  const email = str(r.email), mode = str(r.mode), firstName = str(r.firstName);
   const website = str(r.website ?? "");
-  if (email === null || mode === null || firstName === null || area === null || website === null) return null;
+  if (email === null || mode === null || firstName === null || website === null) return null;
   if (!Array.isArray(r.interests) || !r.interests.every((v) => typeof v === "string")) return null;
   const o = (r.interestOther ?? {}) as Record<string, unknown>;
   if (typeof o !== "object" || o === null) return null;
   const otherB = str(o.b ?? ""), otherP = str(o.p ?? "");
   if (otherB === null || otherP === null) return null;
-  const hometown = str(r.hometown ?? "");
-  if (hometown === null) return null;
-  const gender = str(r.gender ?? "");
-  if (gender === null) return null;
+  const nationality = str(r.nationality ?? ""), based = str(r.based ?? ""), sex = str(r.sex ?? ""), ageRange = str(r.ageRange ?? "");
+  if (nationality === null || based === null || sex === null || ageRange === null) return null;
   if (typeof r.adult !== "boolean" || typeof r.privacyConsent !== "boolean" || typeof r.marketingConsent !== "boolean") return null;
   return {
     email: email.slice(0, 320),
@@ -106,9 +105,10 @@ function parse(raw: unknown): (PreSignupInput & { website: string }) | null {
     interests: r.interests.slice(0, 20) as string[],
     interestOther: { b: otherB.slice(0, 500), p: otherP.slice(0, 500) },
     firstName: firstName.slice(0, 200),
-    area,
-    hometown: hometown.slice(0, 500),
-    gender: gender.slice(0, 50),
+    nationality: nationality.slice(0, 10),
+    based: based.slice(0, 500),
+    sex: sex.slice(0, 20),
+    ageRange: ageRange.slice(0, 20),
     privacyConsent: r.privacyConsent,
     adult: r.adult,
     marketingConsent: r.marketingConsent,
