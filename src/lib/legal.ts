@@ -8,7 +8,7 @@ import { cacheLife } from "next/cache";
  * Version of the privacy policy that pre-sign-ups consent to. Stored with each consent record.
  * Bump it (and the effective date in docs/legal/*.md) whenever the policy changes.
  */
-export const PRIVACY_POLICY_VERSION = "2026-12-09";
+export const PRIVACY_POLICY_VERSION = "2026-12-27";
 
 export type PolicyLang = "en" | "ko";
 

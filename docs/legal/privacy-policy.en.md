@@ -2,8 +2,8 @@
 
 **BoP Labs Co., Ltd.** (주식회사 비오피랩스, "we", "us") complies with Korea's Personal Information Protection Act (PIPA) and related laws. This policy explains what personal information we process, why, and the choices you have.
 
-- Published: December 2, 2026
-- Effective date: December 9, 2026
+- Published: December 20, 2026
+- Effective date: December 27, 2026
 
 > This English version is a translation provided for convenience. If it differs from the Korean version (개인정보 처리방침), **the Korean version prevails**.
 
@@ -46,7 +46,8 @@ We use the following providers to run the service. As a result, your information
 
 | Provider (country) | What they do | Information transferred | Where · When and how | Retention |
 |---|---|---|---|---|
-| Google LLC (USA), via Firebase / Google Cloud | Stores pre-sign-ups (Cloud Firestore); staff sign-in | The pre-sign-up information in section 1 | Stored in **South Korea (Seoul region)** · sent over the network when you pre-sign up | Until the contract ends or the retention period in section 3 ends |
+| Supabase Pte. Ltd. (Singapore) · contact: privacy@supabase.com | Stores pre-sign-ups (database); staff sign-in | The pre-sign-up information in section 1 | Stored in **South Korea (Seoul region)** · sent over the network when you pre-sign up | Until the contract ends or the retention period in section 3 ends |
+| Google LLC (USA), via Firebase / Google Cloud | Stores pre-sign-ups received before December 27, 2026 (Cloud Firestore) | The pre-sign-up information in section 1 | Stored in **South Korea (Seoul region)** · sent over the network when you pre-sign up | Deleted by January 3, 2027, once moved to Supabase |
 | Vercel Inc. (USA) | Hosts the website and processes pre-sign-up requests | The information you enter in the form; access logs (such as IP address) | The USA and other countries where Vercel operates servers · sent over the network when you submit the form or visit the site | Processed when your request is handled; access logs are deleted after 1 hour |
 | Resend, Inc. (USA) | Sends the launch email and, if you agreed, promotional emails | Email address, name | Japan (Tokyo region) · sent over the network when an email is sent | Until Resend's sending-log retention period ends or the contract ends |
 
@@ -71,8 +72,8 @@ BoP is for people aged 19 and over. We do not knowingly collect information from
 ## 9. How we protect your information
 
 1. **Organisational:** access is limited to staff who need it, and only designated staff can edit or delete records.
-2. **Technical:** all connections are encrypted (HTTPS); the database cannot be accessed directly from the internet; our admin console requires a company (@bop.global) account; server keys are stored separately from code.
-3. **Physical:** we rely on the data-centre security of our cloud providers (Google and Vercel).
+2. **Technical:** all connections are encrypted (HTTPS); the database refuses access to anyone except our authenticated servers and designated staff; our admin console requires a company (@bop.global) account; server keys are stored separately from code.
+3. **Physical:** we rely on the data-centre security of our cloud providers (Supabase and Vercel).
 
 ## 10. Cookies
 
@@ -107,6 +108,7 @@ We will post any changes on our website at least 7 days before they take effect,
 
 **Change history**
 
+- Effective December 27, 2026 (published December 20, 2026): changed the provider that stores pre-sign-ups from Google LLC to Supabase Pte. Ltd. (still stored in Seoul, South Korea)
 - Effective December 9, 2026 (published December 2, 2026): added nationality, where you're mostly based, sex and age range as required items and interests you type in yourself; removed the area of Seoul where you'll mostly meet
 - Effective December 7, 2026 (published November 30, 2026): added Resend, Inc. as our email provider; stated the night-time limit on promotional emails and how to unsubscribe
 - November 30, 2026: first version
