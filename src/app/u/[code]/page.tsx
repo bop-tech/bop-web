@@ -49,8 +49,8 @@ export default function InvitePage({ params }: PageProps<"/u/[code]">) {
 
 async function Invite({ params }: Pick<PageProps<"/u/[code]">, "params">) {
   const code = (await params).code.toLowerCase();
-  // The same 8 letters and numbers as the app's codes.
-  if (!/^[a-z2-9]{8}$/.test(code)) {
+  // The same 6 letters and numbers as the app's codes.
+  if (!/^[a-z2-9]{6}$/.test(code)) {
     return (
       <>
         <h1>This link doesn’t work</h1>
