@@ -1,0 +1,17 @@
+{
+    "applinks": {
+        "details": [
+            {
+                "appIDs": [
+                    "48QW98UUB6.global.bop.app",
+                    "48QW98UUB6.global.bop.app.dev"
+                ],
+                "components": [
+                    {
+                        "/": "/u/*"
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
     "/privacy/ko": ["./docs/legal/*.md"],
   },
   partialPrefetching: true,
+  // The files that let bop.global/u/… links open the BoP app. iPhones and Android only accept
+  // them served as JSON; "apple-app-site-association" has no extension, so it needs saying.
+  headers() {
+    return [
+      {
+        source: "/.well-known/:file(apple-app-site-association|assetlinks.json)",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

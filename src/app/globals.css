@@ -970,3 +970,54 @@ html.su-open {
   color: #fff;
   border-color: var(--ink);
 }
+
+/* bop.global/u/<code>: a friend's invite link, for someone without the app. */
+.invite h1 {
+  margin-top: 24px;
+}
+.invite-code {
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: #fff;
+  border-radius: 14px;
+}
+.invite-code p {
+  margin: 0 0 12px;
+}
+.invite-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.invite-code-text {
+  font: 800 24px var(--display), sans-serif;
+  letter-spacing: 0.08em;
+}
+.invite-copy-btn,
+.invite-store-btn {
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 700 15px var(--display), "Apple SD Gothic Neo", sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.invite-stores {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.legal-body .invite-store-btn {
+  color: #fff;
+}
+.invite-soon {
+  margin-top: 20px;
+  color: var(--muted);
+}
