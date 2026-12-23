@@ -2,17 +2,29 @@ import Image from "next/image";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { readPrivacyPolicy, type PolicyLang } from "@/lib/legal";
+import { readLegalDocument, type LegalDocument, type PolicyLang } from "@/lib/legal";
 
-const SWITCH: Record<PolicyLang, { href: string; label: string; lang: PolicyLang }> = {
-  en: { href: "/privacy/ko", label: "한국어", lang: "ko" },
-  ko: { href: "/privacy", label: "English", lang: "en" },
+/** Where each document lives: English at the path, Korean at the path + "/ko". */
+const PATH: Record<LegalDocument, string> = {
+  "privacy-policy": "/privacy",
+  "delete-account": "/delete-account",
 };
 
-/** Renders an approved policy document (Markdown) on a light, readable page. */
-export default async function LegalPage({ lang }: { lang: PolicyLang }) {
-  const markdown = await readPrivacyPolicy(lang);
-  const other = SWITCH[lang];
+const SWITCH: Record<PolicyLang, { suffix: string; label: string; lang: PolicyLang }> = {
+  en: { suffix: "/ko", label: "한국어", lang: "ko" },
+  ko: { suffix: "", label: "English", lang: "en" },
+};
+
+/** Renders an approved legal document (Markdown) on a light, readable page. */
+export default async function LegalPage({
+  lang,
+  document = "privacy-policy",
+}: {
+  lang: PolicyLang;
+  document?: LegalDocument;
+}) {
+  const markdown = await readLegalDocument(document, lang);
+  const other = { ...SWITCH[lang], href: PATH[document] + SWITCH[lang].suffix };
 
   return (
     <div className="legal-page" lang={lang}>

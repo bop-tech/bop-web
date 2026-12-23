@@ -12,13 +12,16 @@ export const PRIVACY_POLICY_VERSION = "2026-12-27";
 
 export type PolicyLang = "en" | "ko";
 
+/** The documents in docs/legal, each as <name>.<lang>.md. */
+export type LegalDocument = "privacy-policy" | "delete-account";
+
 /**
- * The approved policy text, read from docs/legal/privacy-policy.<lang>.md (the single source of
- * truth: editing that file changes the page on the next deploy). Cached until the next deploy;
+ * A document's text, read from docs/legal/<document>.<lang>.md (the single source of truth:
+ * editing that file changes the page on the next deploy). Cached until the next deploy;
  * next.config.ts bundles the files so a later re-render on the server can still read them.
  */
-export async function readPrivacyPolicy(lang: PolicyLang): Promise<string> {
+export async function readLegalDocument(document: LegalDocument, lang: PolicyLang): Promise<string> {
   "use cache";
   cacheLife("max");
-  return readFile(path.join(process.cwd(), "docs", "legal", `privacy-policy.${lang}.md`), "utf8");
+  return readFile(path.join(process.cwd(), "docs", "legal", `${document}.${lang}.md`), "utf8");
 }

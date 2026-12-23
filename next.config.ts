@@ -3,10 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
-  // The privacy pages read their text from docs/legal; bundle it with those routes.
+  // The privacy and account deletion pages read their text from docs/legal; bundle it with them.
   outputFileTracingIncludes: {
     "/privacy": ["./docs/legal/*.md"],
     "/privacy/ko": ["./docs/legal/*.md"],
+    "/delete-account": ["./docs/legal/*.md"],
+    "/delete-account/ko": ["./docs/legal/*.md"],
   },
   partialPrefetching: true,
   // The files that let bop.global/u/… links open the BoP app. iPhones and Android only accept
